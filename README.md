@@ -10,3 +10,4 @@ The current version is implemented with raw HTML, JavaScript, and CSS.
 
 The original Processing.js-driven version is archived under `archive/original/`.
 
+Conceived/created at Hack Night Dublin #1
