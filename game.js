@@ -27,6 +27,7 @@ function setSubtitle(text) {
   subtitle.textContent = text;
 }
 
+// The only live region. It is assertive because polite messages queue up behind fast key presses.
 function announce(text) {
   const status = document.getElementById("status");
   if (!status) {
@@ -517,7 +518,7 @@ function moveBalls(keyCode) {
 function goToLevel(index) {
   currentLevel = index;
   levels[currentLevel].load();
-  announce("");
+  announce("Level " + (currentLevel + 1));
 }
 
 function parseInput(key) {
@@ -562,6 +563,11 @@ function checkWin() {
   return true;
 }
 
+function showCompletion(text) {
+  setSubtitle(text);
+  announce(text);
+}
+
 function checkGame() {
   if (levelSolved) {
     return;
@@ -571,10 +577,10 @@ function checkGame() {
   }
   levelSolved = true;
   if (currentLevel === levels.length - 1) {
-    setSubtitle("All levels complete! Press R to replay this level or P for the previous one");
+    showCompletion("All levels complete! Press R to replay this level or P for the previous one");
     return;
   }
-  setSubtitle("Level " + (currentLevel + 1) + " complete! Press N for next level");
+  showCompletion("Level " + (currentLevel + 1) + " complete! Press N for next level");
 }
 
 // Levels data

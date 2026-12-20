@@ -6,10 +6,10 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <h3>Broken Maze &mdash; <span id="subtitle" aria-live="polite">Welcome</span></h3>
+    <h3>Broken Maze &mdash; <span id="subtitle">Welcome</span></h3>
     <p>Control with <strong>ARROW KEYS</strong> | Switch quadrants with <strong>W A S D</strong> <br /><strong>R</strong> restart level | <strong>P</strong> previous level | <strong>N</strong> next level</p>
     <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board. Arrow keys move the balls. W, A, S and D switch quadrants. R restarts the level, P goes to the previous level, N goes to the next level."></div>
-    <p id="status" class="visually-hidden" role="status"></p>
+    <p id="status" class="visually-hidden" aria-live="assertive" aria-atomic="true"></p>
 
     <p>Conceived/created at Hack Night Dublin #1</p>
     <p>Play PuzzleScript version <a href="http://www.puzzlescript.net/play.html?p=7594438">here</a></p>
