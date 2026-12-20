@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <title>Broken Maze</title>
-    <script src="processing-1.4.1.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
   </head>
-
   <body>
-    <a href="https://github.com/davidding/broken-maze/"><img style="position: absolute; top: 0; right: 0; border: 0;" src="https://s3.amazonaws.com/github/ribbons/forkme_right_gray_6d6d6d.png" alt="Fork me on GitHub"></a>
     <h3>Broken Maze &mdash; <span id="subtitle">Welcome</span></h3>
-    <p>Control with <strong>ARROW KEYS</strong> | Switch quadrants with <strong>W A S D</strong> <br /><strong>R</strong> restart level | <strong>P</strong> previous level | <strong>N</strong> next level</p>
-    <canvas id="gameCanvas" datasrc="play.pjs"></canvas>
+    <p>Click the board or press <strong>TAB</strong> to start <br />Control with <strong>ARROW KEYS</strong> | Switch quadrants with <strong>W A S D</strong> <br /><strong>R</strong> restart level | <strong>P</strong> previous level | <strong>N</strong> next level</p>
+    <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board"></div>
+    <p id="status" class="visually-hidden" aria-live="assertive" aria-atomic="true"></p>
 
-    <p>Conceived/created at <a href="http://www.hacknightdublin.com/">Hack Night Dublin</a> #1</p>
-
+    <p>Conceived/created at Hack Night Dublin #1</p>
     <p>Play PuzzleScript version <a href="http://www.puzzlescript.net/play.html?p=7594438">here</a></p>
+    <p><span aria-hidden="true">🤖</span> Ported from the <a href="archive/original/index.html">original 2013 Processing.js version</a> using AI/LLM tools</p>
+
+    <script src="game.js"></script>
   </body>
 </html>

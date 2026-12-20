@@ -1,0 +1,247 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.board {
+  position: relative;
+  /* 600px grid plus the border */
+  width: 608px;
+  height: 608px;
+  margin: 8px 0;
+  border: 4px solid #000;
+  background: #aaa;
+  overflow: hidden;
+  user-select: none;
+}
+
+.board:focus {
+  outline: 3px solid #005fcc;
+  outline-offset: 2px;
+}
+
+.cell {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: #aaa;
+}
+
+.cell.alt {
+  background: #dcdcdc;
+}
+
+.divider {
+  position: absolute;
+  background: #000;
+  z-index: 1;
+}
+
+.divider-v {
+  left: 50%;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  transform: translateX(-2px);
+}
+
+.divider-h {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  transform: translateY(-2px);
+}
+
+.goal {
+  position: absolute;
+  z-index: 3;
+  background: rgb(119, 119, 255);
+  border: 2px solid #000;
+  box-sizing: border-box;
+  position: absolute;
+}
+
+.goal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.wall {
+  position: absolute;
+  z-index: 2;
+  background: #000;
+}
+
+.wall-h {
+  height: 4px;
+  width: 60px;
+}
+
+.wall-v {
+  width: 4px;
+  height: 60px;
+}
+
+.block {
+  position: absolute;
+  z-index: 4;
+  width: 52px;
+  height: 52px;
+  background: rgb(40, 40, 40);
+  border: 2px solid #000;
+  box-sizing: border-box;
+}
+
+.block.active {
+  background: rgb(187, 51, 0);
+}
+
+/* A block covers the goal beneath it, so repeat the goal's dot on top. */
+.block.on-goal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(119, 119, 255);
+}
+
+.ball {
+  position: absolute;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: rgb(70, 70, 70);
+  border: 2px solid #000;
+}
+
+.ball.active {
+  background: rgb(204, 102, 70);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75);
+}
+
+.mask {
+  position: absolute;
+  z-index: 6;
+  background-color: rgba(204, 102, 70, 0.5);
+  pointer-events: none;
+}
+
+.warn {
+  position: absolute;
+  z-index: 7;
+  width: 60px;
+  height: 60px;
+  /* Hollow so the ball stays visible; black edges keep the red distinct from the squares. */
+  border: 7px solid rgb(255, 51, 51);
+  outline: 2px solid #000;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px #000;
+  box-sizing: border-box;
+}
+
+.active-quadrant {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Forced colors drop our backgrounds, so use system colors and tell pieces apart by shape and line style. */
+@media (forced-colors: active) {
+  .board {
+    border-color: CanvasText;
+  }
+
+  .board:focus {
+    outline-color: Highlight;
+  }
+
+  .cell,
+  .cell.alt {
+    background: Canvas;
+    border: 0 dotted GrayText;
+    border-width: 0 1px 1px 0;
+  }
+
+  .wall,
+  .divider {
+    background: CanvasText;
+  }
+
+  .mask {
+    display: none;
+  }
+
+  .active-quadrant {
+    display: block;
+    outline: 3px solid Highlight;
+    outline-offset: -5px;
+  }
+
+  .goal {
+    background: none;
+    border: none;
+    outline: 2px dashed CanvasText;
+    outline-offset: -6px;
+  }
+
+  .goal::after {
+    background: CanvasText;
+  }
+
+  .ball,
+  .block {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .ball.active,
+  .block.active {
+    background: CanvasText;
+  }
+
+  .block.on-goal::after {
+    width: 14px;
+    height: 14px;
+    border: none;
+    background: CanvasText;
+  }
+
+  .block.active.on-goal::after {
+    background: Canvas;
+  }
+
+  .warn {
+    border: 8px double CanvasText;
+    outline: none;
+  }
+}
