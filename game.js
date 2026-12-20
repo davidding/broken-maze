@@ -634,7 +634,10 @@ levels[9].blocks = [[2,2],[1,8],[2,7],[7,2],[6,8],[4,7],[6,7],[6,5],[8,6]];
 levels[currentLevel].load();
 
 // Input
-window.addEventListener("keydown", function (e) {
+// Listen on the board, not the window, so links and page scrolling keep their normal keys.
+const boardElement = document.getElementById("board");
+boardElement.focus({ preventScroll: true });
+boardElement.addEventListener("keydown", function (e) {
   // Leave browser and OS shortcuts such as Alt+Left (Back) alone.
   if (e.ctrlKey || e.altKey || e.metaKey) { return; }
   const key = e.key;
