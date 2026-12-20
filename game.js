@@ -27,6 +27,20 @@ function setSubtitle(text) {
   subtitle.textContent = text;
 }
 
+function announce(text) {
+  const status = document.getElementById("status");
+  if (!status) {
+    return;
+  }
+  // Screen readers skip unchanged text, so vary repeats with a trailing no-break space.
+  status.textContent = text && status.textContent === text ? text + "\u00a0" : text;
+}
+
+function switchQuadrant(column, row) {
+  activeQuad = [column, row];
+  announce((row === 0 ? "Top " : "Bottom ") + (column === 0 ? "left" : "right") + " quadrant active");
+}
+
 function checkActive() {
   return (this.qx === activeQuad[0] && this.qy === activeQuad[1]);
 }
@@ -323,6 +337,7 @@ function Level() {
 
   this.load = function () {
     setSubtitle("Level " + (currentLevel + 1));
+    announce("");
 
     activeQuad = [0, 0];
     balls = [];
@@ -475,9 +490,16 @@ function drawMask(board) {
 function moveBalls(keyCode) {
   if (winPending) { return; }
   globalCheck();
+  const positionsBefore = balls.map((ball) => ball.x + "," + ball.y).join(";");
   for (let i = 0; i < balls.length; i++) {
     balls[i].parseInput(keyCode);
   }
+  const positionsAfter = balls.map((ball) => ball.x + "," + ball.y).join(";");
+  if (positionsAfter === positionsBefore) {
+    announce("Blocked");
+    return;
+  }
+  announce("Moved " + keyCode.slice("Arrow".length).toLowerCase());
 }
 
 function parseInput(key) {
@@ -486,6 +508,7 @@ function parseInput(key) {
 
   if (lower === "r") {
     levels[currentLevel].load();
+    announce("Level restarted");
     return;
   }
   if ((lower === "p") && currentLevel > 0) {
@@ -500,13 +523,13 @@ function parseInput(key) {
   }
 
   if ((lower === "a") && activeQuad[0] > 0) {
-    activeQuad[0]--;
+    switchQuadrant(0, activeQuad[1]);
   } else if ((lower === "d") && activeQuad[0] < 1) {
-    activeQuad[0]++;
+    switchQuadrant(1, activeQuad[1]);
   } else if ((lower === "w") && activeQuad[1] > 0) {
-    activeQuad[1]--;
+    switchQuadrant(activeQuad[0], 0);
   } else if ((lower === "s") && activeQuad[1] < 1) {
-    activeQuad[1]++;
+    switchQuadrant(activeQuad[0], 1);
   } else if (key && key.indexOf("Arrow") === 0) {
     moveBalls(key);
   }
