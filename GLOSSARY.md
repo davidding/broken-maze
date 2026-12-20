@@ -8,7 +8,7 @@ A puzzle game in which one maze is split into four parts that are solved at the 
 One of the four 5×5 parts of the board. Each starts a level with one **Character**.
 
 **Character**:
-The piece the player steers, one per **Quadrant**. The name is kept whatever the piece looks like on screen.
+The piece the player steers, one starting in each **Quadrant**. The name is kept whatever the piece looks like on screen.
 _Avoid_: Ball, player, avatar
 
 **Mirrored move**:
