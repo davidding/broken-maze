@@ -257,7 +257,7 @@ function Ball(x, y, gx, gy) {
     ball.style.left = (this.x * d + d / 6) + "px";
     ball.style.top = (this.y * d + d / 6) + "px";
     ball.setAttribute("role", "img");
-    ball.setAttribute("aria-label", "Ball at " + (this.x + 1) + ", " + (this.y + 1) + ";" + (this.active() ? " active quadrant" : ""));
+    ball.setAttribute("aria-label", "Ball at " + (this.x + 1) + ", " + (this.y + 1) + (this.active() ? "; active quadrant" : ""));
     ball.setAttribute("data-x", String(this.x));
     ball.setAttribute("data-y", String(this.y));
     board.appendChild(ball);
