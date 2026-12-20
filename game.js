@@ -341,7 +341,6 @@ function Level() {
 
   this.load = function () {
     setSubtitle("Level " + (currentLevel + 1));
-    announce("");
 
     activeQuad = [0, 0];
     balls = [];
@@ -515,6 +514,12 @@ function moveBalls(keyCode) {
   announce("Moved " + keyCode.slice("Arrow".length).toLowerCase());
 }
 
+function goToLevel(index) {
+  currentLevel = index;
+  levels[currentLevel].load();
+  announce("");
+}
+
 function parseInput(key) {
   if (winPending) { return; }
   const lower = (key || "").toLowerCase();
@@ -525,13 +530,11 @@ function parseInput(key) {
     return;
   }
   if ((lower === "p") && currentLevel > 0) {
-    currentLevel--;
-    levels[currentLevel].load();
+    goToLevel(currentLevel - 1);
     return;
   }
   if ((lower === "n") && currentLevel < levels.length - 1) {
-    currentLevel++;
-    levels[currentLevel].load();
+    goToLevel(currentLevel + 1);
     return;
   }
 
@@ -572,8 +575,7 @@ function checkGame() {
   setSubtitle("Level " + (currentLevel + 1) + " complete! Loading next level...");
   setTimeout(function () {
     winPending = false;
-    currentLevel++;
-    levels[currentLevel].load();
+    goToLevel(currentLevel + 1);
   }, 750);
 }
 
