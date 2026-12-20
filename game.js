@@ -482,7 +482,16 @@ function drawMask(board) {
         mask.style.width = qs + "px";
         mask.style.height = qs + "px";
         board.appendChild(mask);
+        continue;
       }
+      // Only visible in forced-colors mode, where the mask tint is unavailable.
+      const frame = document.createElement("div");
+      frame.className = "active-quadrant";
+      frame.style.left = (i * qs) + "px";
+      frame.style.top = (j * qs) + "px";
+      frame.style.width = qs + "px";
+      frame.style.height = qs + "px";
+      board.appendChild(frame);
     }
   }
 }
