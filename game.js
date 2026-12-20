@@ -645,9 +645,7 @@ levels[currentLevel].load();
 
 // Input
 // Listen on the board, not the window, so links and page scrolling keep their normal keys.
-const boardElement = document.getElementById("board");
-boardElement.focus({ preventScroll: true });
-boardElement.addEventListener("keydown", function (e) {
+document.getElementById("board").addEventListener("keydown", function (e) {
   // Leave browser and OS shortcuts such as Alt+Left (Back) alone.
   if (e.ctrlKey || e.altKey || e.metaKey) { return; }
   const key = e.key;
