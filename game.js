@@ -316,9 +316,13 @@ function Block(x, y) {
     this.qxUpdate();
   };
 
+  this.isOnGoal = function () {
+    return balls.some((ball) => ball.goalX === this.x && ball.goalY === this.y);
+  };
+
   this.draw = function (board) {
     const block = document.createElement("div");
-    block.className = "block" + (this.active() ? " active" : "");
+    block.className = "block" + (this.active() ? " active" : "") + (this.isOnGoal() ? " on-goal" : "");
     block.style.left = (this.x * d + 4) + "px";
     block.style.top = (this.y * d + 4) + "px";
     block.setAttribute("role", "img");

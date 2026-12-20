@@ -118,6 +118,20 @@ body {
   background: rgb(187, 51, 0);
 }
 
+/* A block covers the goal beneath it, so repeat the goal's dot on top. */
+.block.on-goal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(119, 119, 255);
+}
+
 .ball {
   position: absolute;
   z-index: 5;
@@ -213,6 +227,17 @@ body {
   .ball.active,
   .block.active {
     background: CanvasText;
+  }
+
+  .block.on-goal::after {
+    width: 14px;
+    height: 14px;
+    border: none;
+    background: CanvasText;
+  }
+
+  .block.active.on-goal::after {
+    background: Canvas;
   }
 
   .warn {
