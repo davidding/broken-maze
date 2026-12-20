@@ -13,7 +13,7 @@ let toVert = true;
 let fromVert = true;
 
 let currentLevel = 0;
-let winPending = false;
+let levelSolved = false;
 let activeQuad = [0, 0];
 let balls = [];
 let blocks = [];
@@ -345,7 +345,7 @@ function Level() {
     activeQuad = [0, 0];
     balls = [];
     blocks = [];
-    winPending = false;
+    levelSolved = false;
 
     const ba = this.balls;
     if (ba) {
@@ -500,7 +500,7 @@ function drawMask(board) {
 }
 
 function moveBalls(keyCode) {
-  if (winPending) { return; }
+  if (levelSolved) { return; }
   globalCheck();
   const positionsBefore = balls.map((ball) => ball.x + "," + ball.y).join(";");
   for (let i = 0; i < balls.length; i++) {
@@ -521,7 +521,6 @@ function goToLevel(index) {
 }
 
 function parseInput(key) {
-  if (winPending) { return; }
   const lower = (key || "").toLowerCase();
 
   if (lower === "r") {
@@ -537,6 +536,9 @@ function parseInput(key) {
     goToLevel(currentLevel + 1);
     return;
   }
+
+  // A solved level stays frozen so the board keeps matching the completion message.
+  if (levelSolved) { return; }
 
   if ((lower === "a") && activeQuad[0] > 0) {
     switchQuadrant(0, activeQuad[1]);
@@ -561,22 +563,18 @@ function checkWin() {
 }
 
 function checkGame() {
-  if (winPending) {
+  if (levelSolved) {
     return;
   }
   if (!checkWin()) {
     return;
   }
+  levelSolved = true;
   if (currentLevel === levels.length - 1) {
-    setSubtitle("Complete!!!");
+    setSubtitle("All levels complete! Press R to replay this level or P for the previous one");
     return;
   }
-  winPending = true;
-  setSubtitle("Level " + (currentLevel + 1) + " complete! Loading next level...");
-  setTimeout(function () {
-    winPending = false;
-    goToLevel(currentLevel + 1);
-  }, 750);
+  setSubtitle("Level " + (currentLevel + 1) + " complete! Press N for next level");
 }
 
 // Levels data
