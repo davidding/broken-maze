@@ -9,9 +9,11 @@ body {
 
 .board {
   position: relative;
-  width: 600px;
-  height: 600px;
+  /* 600px grid plus the border */
+  width: 608px;
+  height: 608px;
   margin: 8px 0;
+  border: 4px solid #000;
   background: #aaa;
   overflow: hidden;
   user-select: none;
@@ -134,7 +136,10 @@ body {
   z-index: 7;
   width: 60px;
   height: 60px;
-  background: rgb(255, 51, 51);
-  border: 2px solid #000;
+  /* Hollow so the ball stays visible; black edges keep the red distinct from the squares. */
+  border: 7px solid rgb(255, 51, 51);
+  outline: 2px solid #000;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px #000;
   box-sizing: border-box;
 }
