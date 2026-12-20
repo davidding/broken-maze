@@ -603,8 +603,10 @@ levels[currentLevel].load();
 
 // Input
 window.addEventListener("keydown", function (e) {
+  // Leave browser and OS shortcuts such as Alt+Left (Back) alone.
+  if (e.ctrlKey || e.altKey || e.metaKey) { return; }
   const key = e.key;
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(key)) {
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(key)) {
     e.preventDefault();
   }
   if (key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight") {
