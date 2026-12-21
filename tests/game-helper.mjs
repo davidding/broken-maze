@@ -42,16 +42,21 @@ function nameQuadrant({ x, y }) {
   return vertical + horizontal;
 }
 
-/**
- * Starts the game on a level, numbered from 1 as players see it.
- * Characters are named by the quadrant they start in; the lead character is `topLeft`.
- */
-export function loadLevel(levelNumber) {
+function startGame(levelNumber) {
   const page = createPageStub();
   // Warnings only redraw the board later, which tests don't look at.
   const context = vm.createContext({ document: page.document, performance, setTimeout() {} });
   vm.runInContext(gameSource, context);
   vm.runInContext(`goToLevel(${levelNumber - 1})`, context);
+  return { page, context };
+}
+
+/**
+ * Starts the game on a level, numbered from 1 as players see it.
+ * Characters are named by the quadrant they start in; the lead character is `topLeft`.
+ */
+export function loadLevel(levelNumber) {
+  const { page, context } = startGame(levelNumber);
 
   // Copy positions out of the game's realm so deepStrictEqual compares them with plain objects.
   const readPositions = (pieces) => Array.from(vm.runInContext(pieces, context), ({ x, y }) => ({ x, y }));
@@ -85,4 +90,54 @@ export function loadLevel(levelNumber) {
       return vm.runInContext("currentLevel", context) + 1;
     },
   };
+}
+
+const arrowKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+/**
+ * Returns the arrow keys of one shortest winning solution for a level, or null if it can't be won.
+ * Solutions are worked out on each run so they aren't kept in the repository.
+ */
+export function findShortestSolution(levelNumber) {
+  const { page, context } = startGame(levelNumber);
+  // Replaying every path from the start is too slow for level 10, so the search sets positions directly.
+  const readState = vm.runInContext(
+    "() => JSON.stringify([balls.map(({ x, y }) => [x, y]), blocks.map(({ x, y }) => [x, y])])",
+    context,
+  );
+  const restoreState = vm.runInContext(
+    `(state) => {
+      const [characters, blockPositions] = JSON.parse(state);
+      const place = (piece, [x, y]) => { piece.x = x; piece.y = y; piece.qxUpdate(); };
+      characters.forEach((position, index) => place(balls[index], position));
+      blockPositions.forEach((position, index) => place(blocks[index], position));
+      levelSolved = false;
+    }`,
+    context,
+  );
+  const isWon = () => vm.runInContext("levelSolved", context);
+
+  const start = readState();
+  const paths = new Map([[start, []]]);
+  let frontier = [start];
+  while (frontier.length > 0) {
+    const next = [];
+    for (const state of frontier) {
+      for (const key of arrowKeys) {
+        restoreState(state);
+        page.pressKey(key);
+        const path = [...paths.get(state), key];
+        if (isWon()) {
+          return path;
+        }
+        const reached = readState();
+        if (!paths.has(reached)) {
+          paths.set(reached, path);
+          next.push(reached);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return null;
 }

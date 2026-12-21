@@ -1,22 +1,11 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { loadLevel } from "./game-helper.mjs";
+import { findShortestSolution, loadLevel } from "./game-helper.mjs";
 
 const arrowKeys = { U: "ArrowUp", D: "ArrowDown", L: "ArrowLeft", R: "ArrowRight" };
 
-// One shortest solution per level, found by a breadth-first search over the game as it is today.
-const recordedSolutions = {
-  1: "DRRDDDRR",
-  2: "DRRRDLLLDDRRRR",
-  3: "RRRRDLLDDLDRRR",
-  4: "RDLDDDRRRUURDD",
-  5: "LDDDRUURURDDD",
-  6: "DRRDDDRR",
-  7: "RRRRDLLDDLDRRR",
-  8: "DDRDRRDR",
-  9: "UULDLLUULU",
-  10: "UULURRDRDD",
-};
+// Fewest moves that win each level. A change here means a level got easier, harder or unwinnable.
+const fewestMoves = { 1: 8, 2: 14, 3: 14, 4: 14, 5: 13, 6: 8, 7: 14, 8: 8, 9: 10, 10: 10 };
 
 function pressArrows(game, moves) {
   game.press(...[...moves].map((move) => arrowKeys[move]));
@@ -25,6 +14,12 @@ function pressArrows(game, moves) {
 function startLevel(levelNumber, moves = "") {
   const game = loadLevel(levelNumber);
   pressArrows(game, moves);
+  return game;
+}
+
+function startSolvedLevel(levelNumber) {
+  const game = loadLevel(levelNumber);
+  game.press(...findShortestSolution(levelNumber));
   return game;
 }
 
@@ -118,9 +113,9 @@ describe("winning", () => {
   // Moves are all or nothing, so in the shipped levels the characters reach their goals together.
   test("a level is won only when every character is on its own goal", () => {
     const game = startLevel(1);
-    for (const move of recordedSolutions[1]) {
+    for (const key of findShortestSolution(1)) {
       assert.equal(game.isWon(), false);
-      pressArrows(game, move);
+      game.press(key);
     }
     assert.equal(game.isWon(), true);
     assert.deepEqual(game.characterPositions(), {
@@ -132,7 +127,7 @@ describe("winning", () => {
   });
 
   test("a solved level ignores moves", () => {
-    const game = startLevel(1, recordedSolutions[1]);
+    const game = startSolvedLevel(1);
     for (const key of Object.values(arrowKeys)) {
       assertNothingMoves(game, key);
     }
@@ -140,7 +135,7 @@ describe("winning", () => {
   });
 
   test("a solved level takes moves again after it is restarted", () => {
-    const game = startLevel(1, recordedSolutions[1]);
+    const game = startSolvedLevel(1);
     game.press("r");
     assert.equal(game.isWon(), false);
     assert.deepEqual(game.characterPositions(), startLevel(1).characterPositions());
@@ -150,31 +145,35 @@ describe("winning", () => {
   });
 
   test("a solved level takes moves again after changing to the next level", () => {
-    const game = startLevel(1, recordedSolutions[1]);
+    const game = startSolvedLevel(1);
     game.press("n");
     assert.equal(game.levelNumber(), 2);
     assert.equal(game.isWon(), false);
-    pressArrows(game, recordedSolutions[2]);
+    game.press(...findShortestSolution(2));
     assert.equal(game.isWon(), true);
   });
 
   test("a solved level takes moves again after changing to the previous level", () => {
-    const game = startLevel(2, recordedSolutions[2]);
+    const game = startSolvedLevel(2);
     game.press("p");
     assert.equal(game.levelNumber(), 1);
     assert.equal(game.isWon(), false);
-    pressArrows(game, recordedSolutions[1]);
+    game.press(...findShortestSolution(1));
     assert.equal(game.isWon(), true);
   });
 });
 
-describe("recorded solutions", () => {
-  for (const [levelNumber, solution] of Object.entries(recordedSolutions)) {
-    test(`level ${levelNumber} is won by ${solution}`, () => {
+describe("level difficulty", () => {
+  for (const [levelNumber, moves] of Object.entries(fewestMoves)) {
+    test(`level ${levelNumber} is won in ${moves} moves and no fewer`, () => {
+      const solution = findShortestSolution(Number(levelNumber));
+      assert.notEqual(solution, null, "the level can't be won");
+      assert.equal(solution.length, moves);
+      // The search sets positions directly, so replay its solution as a player would.
       const game = startLevel(Number(levelNumber));
-      pressArrows(game, solution.slice(0, -1));
+      game.press(...solution.slice(0, -1));
       assert.equal(game.isWon(), false);
-      pressArrows(game, solution.slice(-1));
+      game.press(...solution.slice(-1));
       assert.equal(game.isWon(), true);
     });
   }
