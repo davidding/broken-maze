@@ -633,8 +633,17 @@ levels[9].blocks = [[2,2],[1,8],[2,7],[7,2],[6,8],[4,7],[6,7],[6,5],[8,6]];
 levels[currentLevel].load();
 
 // Input
-// Listen on the board, not the window, so links and page scrolling keep their normal keys.
-document.getElementById("board").addEventListener("keydown", function (e) {
+// Take game keys on the whole page so play starts without a click or Tab. Screen
+// readers pass keys to the page only once the board, an application, has focus.
+const gameBoard = document.getElementById("board");
+
+// Links, buttons, summaries and form controls keep their own keys.
+function hasFocusElsewhere(target) {
+  return target !== gameBoard && target !== document.body && target !== document.documentElement;
+}
+
+document.addEventListener("keydown", function (e) {
+  if (hasFocusElsewhere(e.target)) { return; }
   // Leave browser and OS shortcuts such as Alt+Left (Back) alone.
   if (e.ctrlKey || e.altKey || e.metaKey) { return; }
   const key = e.key;
