@@ -48,6 +48,66 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Keep the border and focus outline in view when focusing the board scrolls the
+ * page. The board clips its pieces, so browsers scroll to the inside of its 4px
+ * border; add that to the 5px outline.
+ */
+.board {
+  scroll-margin-block: 9px;
+}
+
+/*
+ * Wide windows run out of height before width, so put the text beside the board
+ * and give the board the window's full height. The page order, and so the
+ * reading and Tab order, stays the same.
+ */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  body {
+    display: grid;
+    /*
+     * The board's column takes the window's height, less room for the body
+     * margins, the status line, the gap above the board and the focus outline,
+     * but leaves the text at least 12rem.
+     */
+    grid-template-columns: minmax(12rem, 24rem) min(calc(100vh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
+    grid-template-columns: minmax(12rem, 24rem) min(calc(100dvh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "title        status"
+      "instructions board"
+      "credits      board";
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .page-title {
+    grid-area: title;
+    margin-top: 0;
+  }
+
+  .instructions {
+    grid-area: instructions;
+    margin: 0;
+  }
+
+  .level-status {
+    grid-area: status;
+    margin: 0;
+  }
+
+  .board {
+    grid-area: board;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+
+  .credits {
+    grid-area: credits;
+    align-self: end;
+  }
+}
+
 .cell,
 .goal,
 .wall,
