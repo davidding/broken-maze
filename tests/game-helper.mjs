@@ -10,7 +10,7 @@ const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
 function createElementStub(tagName = "DIV") {
   return {
     tagName,
-    style: {},
+    style: { setProperty() {} },
     keydownListeners: [],
     appendChild() {},
     setAttribute() {},

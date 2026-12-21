@@ -1,11 +1,8 @@
 // Broken Maze - raw HTML/JS/CSS version
 // Ported from the original Processing.js version (see archive/original/).
 
-const d = 60;
 const quadrantSize = 5;
-const qs = quadrantSize * d;
 const gridSize = quadrantSize * 2;
-const gs = gridSize * d;
 
 let toHoriz = true;
 let fromHoriz = true;
@@ -35,6 +32,12 @@ function announce(text) {
   }
   // Screen readers skip unchanged text, so vary repeats with a trailing no-break space.
   status.textContent = text && status.textContent === text ? text + "\u00a0" : text;
+}
+
+// Sizes and offsets live in styles.css, which turns these squares into positions.
+function placeOnGrid(element, x, y) {
+  element.style.setProperty("--x", String(x));
+  element.style.setProperty("--y", String(y));
 }
 
 function switchQuadrant(column, row) {
@@ -247,16 +250,12 @@ function Ball(x, y, gx, gy) {
   this.draw = function (board) {
     const goal = document.createElement("div");
     goal.className = "goal";
-    goal.style.left = (this.goalX * d + 2) + "px";
-    goal.style.top = (this.goalY * d + 2) + "px";
-    goal.style.width = (d - 4) + "px";
-    goal.style.height = (d - 4) + "px";
+    placeOnGrid(goal, this.goalX, this.goalY);
     board.appendChild(goal);
 
     const ball = document.createElement("div");
     ball.className = "ball" + (this.active() ? " active" : "");
-    ball.style.left = (this.x * d + d / 6) + "px";
-    ball.style.top = (this.y * d + d / 6) + "px";
+    placeOnGrid(ball, this.x, this.y);
     ball.setAttribute("role", "img");
     ball.setAttribute("aria-label", "Ball at " + (this.x + 1) + ", " + (this.y + 1) + (this.active() ? "; active quadrant" : ""));
     ball.setAttribute("data-x", String(this.x));
@@ -324,8 +323,7 @@ function Block(x, y) {
   this.draw = function (board) {
     const block = document.createElement("div");
     block.className = "block" + (this.active() ? " active" : "") + (this.isOnGoal() ? " on-goal" : "");
-    block.style.left = (this.x * d + 4) + "px";
-    block.style.top = (this.y * d + 4) + "px";
+    placeOnGrid(block, this.x, this.y);
     block.setAttribute("role", "img");
     block.setAttribute("aria-label", "Block at " + (this.x + 1) + ", " + (this.y + 1));
     block.setAttribute("data-x", String(this.x));
@@ -370,8 +368,7 @@ function Level() {
       for (let i = 0; i < hw.length; i++) {
         const wall = document.createElement("div");
         wall.className = "wall wall-h";
-        wall.style.left = (hw[i][0] * d) + "px";
-        wall.style.top = (hw[i][1] * d - 2) + "px";
+        placeOnGrid(wall, hw[i][0], hw[i][1]);
         board.appendChild(wall);
       }
     }
@@ -381,8 +378,7 @@ function Level() {
       for (let j = 0; j < vw.length; j++) {
         const wall = document.createElement("div");
         wall.className = "wall wall-v";
-        wall.style.left = (vw[j][0] * d - 2) + "px";
-        wall.style.top = (vw[j][1] * d) + "px";
+        placeOnGrid(wall, vw[j][0], vw[j][1]);
         board.appendChild(wall);
       }
     }
@@ -427,14 +423,14 @@ function render() {
     return;
   }
   board.innerHTML = "";
+  board.style.setProperty("--grid-size", String(gridSize));
 
   // grid cells
   for (let j = 0; j < gridSize; j++) {
     for (let i = 0; i < gridSize; i++) {
       const cell = document.createElement("div");
       cell.className = "cell" + ((((i % quadrantSize) + (j % quadrantSize)) % 2 !== 0) ? " alt" : "");
-      cell.style.left = (i * d) + "px";
-      cell.style.top = (j * d) + "px";
+      placeOnGrid(cell, i, j);
       board.appendChild(cell);
     }
   }
@@ -468,8 +464,7 @@ function render() {
     if (balls[i].warnUntil > now) {
       const warn = document.createElement("div");
       warn.className = "warn";
-      warn.style.left = (balls[i].x * d) + "px";
-      warn.style.top = (balls[i].y * d) + "px";
+      placeOnGrid(warn, balls[i].x, balls[i].y);
       board.appendChild(warn);
     }
   }
@@ -481,20 +476,14 @@ function drawMask(board) {
       if (i !== activeQuad[0] || j !== activeQuad[1]) {
         const mask = document.createElement("div");
         mask.className = "mask";
-        mask.style.left = (i * qs) + "px";
-        mask.style.top = (j * qs) + "px";
-        mask.style.width = qs + "px";
-        mask.style.height = qs + "px";
+        placeOnGrid(mask, i * quadrantSize, j * quadrantSize);
         board.appendChild(mask);
         continue;
       }
       // Only visible in forced-colors mode, where the mask tint is unavailable.
       const frame = document.createElement("div");
       frame.className = "active-quadrant";
-      frame.style.left = (i * qs) + "px";
-      frame.style.top = (j * qs) + "px";
-      frame.style.width = qs + "px";
-      frame.style.height = qs + "px";
+      placeOnGrid(frame, i * quadrantSize, j * quadrantSize);
       board.appendChild(frame);
     }
   }

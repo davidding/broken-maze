@@ -7,6 +7,12 @@ body {
   margin: 16px;
 }
 
+/* Browser default h3 size and spacing, so the main heading looks as it did when it was an h3. */
+h1 {
+  font-size: 1.17em;
+  margin: 1em 0;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -17,11 +23,26 @@ body {
   white-space: nowrap;
 }
 
+.level-status {
+  margin: 16px 0 0;
+  font-size: 1.125rem;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
 .board {
+  /* game.js sets --grid-size; every piece is sized and placed in squares. */
+  --square: calc(100% / var(--grid-size));
   position: relative;
-  /* 600px grid plus the border */
-  width: 608px;
-  height: 608px;
+  /*
+   * Fit the width and the height of the window. Game keys work without focusing
+   * the board, so nothing scrolls it into view: the height leaves room for the
+   * heading, How to play and the status line above it, and the first line of
+   * the controls below it, so new players see the arrow keys.
+   */
+  width: min(100%, calc(100vh - 11rem));
+  width: min(100%, calc(100dvh - 11rem));
+  aspect-ratio: 1;
   margin: 8px 0;
   border: 4px solid #000;
   background: #aaa;
@@ -34,10 +55,88 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Keep the border and focus outline in view when focusing the board scrolls the
+ * page. The board clips its pieces, so browsers scroll to the inside of its 4px
+ * border; add that to the 5px outline.
+ */
+.board {
+  scroll-margin-block: 9px;
+}
+
+/*
+ * Wide windows run out of height before width, so put the text beside the board
+ * and give the board the window's full height. The page order, and so the
+ * reading and Tab order, stays the same.
+ */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  body {
+    display: grid;
+    /*
+     * The board's column takes the window's height, less room for the body
+     * margins, the status line, the gap above the board and the focus outline,
+     * but leaves the text at least 12rem.
+     */
+    grid-template-columns: minmax(12rem, 24rem) min(calc(100vh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
+    grid-template-columns: minmax(12rem, 24rem) min(calc(100dvh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "title        status"
+      "rules        board"
+      "instructions board"
+      "credits      board";
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .page-title {
+    grid-area: title;
+    margin-top: 0;
+  }
+
+  .rules {
+    grid-area: rules;
+    margin-bottom: 1em;
+  }
+
+  .instructions {
+    grid-area: instructions;
+    margin: 0;
+  }
+
+  .level-status {
+    grid-area: status;
+    margin: 0;
+  }
+
+  .board {
+    grid-area: board;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+
+  .credits {
+    grid-area: credits;
+    align-self: end;
+  }
+}
+
+.cell,
+.goal,
+.wall,
+.block,
+.ball,
+.mask,
+.active-quadrant,
+.warn {
+  left: calc(var(--x) * var(--square));
+  top: calc(var(--y) * var(--square));
+}
+
 .cell {
   position: absolute;
-  width: 60px;
-  height: 60px;
+  width: var(--square);
+  height: var(--square);
   background: #aaa;
 }
 
@@ -70,6 +169,9 @@ body {
 .goal {
   position: absolute;
   z-index: 3;
+  width: calc(var(--square) - 4px);
+  height: calc(var(--square) - 4px);
+  margin: 2px;
   background: rgb(119, 119, 255);
   border: 2px solid #000;
   box-sizing: border-box;
@@ -81,8 +183,8 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 25%;
+  height: 25%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
@@ -95,20 +197,23 @@ body {
 }
 
 .wall-h {
+  width: var(--square);
   height: 4px;
-  width: 60px;
+  margin-top: -2px;
 }
 
 .wall-v {
   width: 4px;
-  height: 60px;
+  height: var(--square);
+  margin-left: -2px;
 }
 
 .block {
   position: absolute;
   z-index: 4;
-  width: 52px;
-  height: 52px;
+  width: calc(var(--square) - 8px);
+  height: calc(var(--square) - 8px);
+  margin: 4px;
   background: rgb(40, 40, 40);
   border: 2px solid #000;
   box-sizing: border-box;
@@ -124,8 +229,8 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 20px;
-  height: 20px;
+  width: 40%;
+  height: 40%;
   transform: translate(-50%, -50%);
   border: 3px solid #fff;
   border-radius: 50%;
@@ -135,8 +240,9 @@ body {
 .ball {
   position: absolute;
   z-index: 5;
-  width: 40px;
-  height: 40px;
+  width: calc(var(--square) * 2 / 3);
+  height: calc(var(--square) * 2 / 3);
+  margin: calc(var(--square) / 6);
   border-radius: 50%;
   box-sizing: border-box;
   background: rgb(70, 70, 70);
@@ -151,6 +257,8 @@ body {
 .mask {
   position: absolute;
   z-index: 6;
+  width: 50%;
+  height: 50%;
   background-color: rgba(204, 102, 70, 0.5);
   pointer-events: none;
 }
@@ -158,8 +266,8 @@ body {
 .warn {
   position: absolute;
   z-index: 7;
-  width: 60px;
-  height: 60px;
+  width: var(--square);
+  height: var(--square);
   /* Hollow so the ball stays visible; black edges keep the red distinct from the squares. */
   border: 7px solid rgb(255, 51, 51);
   outline: 2px solid #000;
@@ -172,6 +280,8 @@ body {
   display: none;
   position: absolute;
   z-index: 2;
+  width: 50%;
+  height: 50%;
   pointer-events: none;
 }
 
@@ -230,8 +340,8 @@ body {
   }
 
   .block.on-goal::after {
-    width: 14px;
-    height: 14px;
+    width: 25%;
+    height: 25%;
     border: none;
     background: CanvasText;
   }
