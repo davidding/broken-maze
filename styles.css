@@ -7,6 +7,12 @@ body {
   margin: 16px;
 }
 
+/* Browser default h3 size and spacing, so the main heading looks as it did when it was an h3. */
+h1 {
+  font-size: 1.17em;
+  margin: 1em 0;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
