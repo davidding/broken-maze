@@ -9,7 +9,7 @@ const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
 // game.js draws into the page as it loads, so give it just enough of a page to run.
 function createElementStub() {
   return {
-    style: {},
+    style: { setProperty() {} },
     appendChild() {},
     setAttribute() {},
     addEventListener() {},
