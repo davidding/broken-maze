@@ -35,12 +35,12 @@ h1 {
   --square: calc(100% / var(--grid-size));
   position: relative;
   /*
-   * Fit the width and the height of the window. The height leaves room for the
-   * level status line and the focus outline on both sides, because focusing the
-   * board may scroll it to the middle of the window.
+   * Fit the width and the height of the window. Game keys work without focusing
+   * the board, so nothing scrolls it into view: the height leaves room for the
+   * heading, How to play and the status line above it, and a margin below.
    */
-  width: min(100%, calc(100vh - 6rem));
-  width: min(100%, calc(100dvh - 6rem));
+  width: min(100%, calc(100vh - 9rem));
+  width: min(100%, calc(100dvh - 9rem));
   aspect-ratio: 1;
   margin: 8px 0;
   border: 4px solid #000;
