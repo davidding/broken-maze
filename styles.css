@@ -37,10 +37,11 @@ h1 {
   /*
    * Fit the width and the height of the window. Game keys work without focusing
    * the board, so nothing scrolls it into view: the height leaves room for the
-   * heading, How to play and the status line above it, and a margin below.
+   * heading, How to play and the status line above it, and the first line of
+   * the controls below it, so new players see the arrow keys.
    */
-  width: min(100%, calc(100vh - 9rem));
-  width: min(100%, calc(100dvh - 9rem));
+  width: min(100%, calc(100vh - 11rem));
+  width: min(100%, calc(100dvh - 11rem));
   aspect-ratio: 1;
   margin: 8px 0;
   border: 4px solid #000;
