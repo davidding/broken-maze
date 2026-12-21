@@ -11,6 +11,8 @@ let fromVert = true;
 
 let currentLevel = 0;
 let levelSolved = false;
+// Level indexes solved during this visit, so replays and level changes keep them.
+const solvedLevels = new Set();
 let activeQuad = [0, 0];
 let balls = [];
 let blocks = [];
@@ -565,8 +567,14 @@ function checkGame() {
     return;
   }
   levelSolved = true;
+  solvedLevels.add(currentLevel);
+  const levelsLeft = levels.length - solvedLevels.size;
+  if (levelsLeft === 0) {
+    showCompletion("All levels complete!");
+    return;
+  }
   if (currentLevel === levels.length - 1) {
-    showCompletion("All levels complete! Press R to replay this level or P for the previous one");
+    showCompletion("Level " + (currentLevel + 1) + " complete! " + levelsLeft + (levelsLeft === 1 ? " level" : " levels") + " left. Press P for the previous level");
     return;
   }
   showCompletion("Level " + (currentLevel + 1) + " complete! Press N for next level");
