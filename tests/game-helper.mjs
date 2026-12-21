@@ -7,14 +7,26 @@ const quadrantSize = 5;
 const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
 
 // game.js draws into the page as it loads, so give it just enough of a page to run.
-function createElementStub() {
+function createElementStub(tagName = "DIV") {
   return {
+    tagName,
     style: {},
+    keydownListeners: [],
     appendChild() {},
     setAttribute() {},
-    addEventListener() {},
+    addEventListener(type, listener) {
+      if (type === "keydown") {
+        this.keydownListeners.push(listener);
+      }
+    },
+    focus() {
+      throw new Error("The game must not move focus");
+    },
   };
 }
+
+// Elements a player can focus, besides the board. Each keeps its own keys.
+const focusableElements = { link: "A", button: "BUTTON", summary: "SUMMARY", "text field": "INPUT" };
 
 function createPageStub() {
   const elements = {
@@ -22,18 +34,38 @@ function createPageStub() {
     subtitle: createElementStub(),
     status: createElementStub(),
   };
-  let keydownListener = null;
-  elements.board.addEventListener = (type, listener) => {
-    if (type === "keydown") {
-      keydownListener = listener;
-    }
-  };
+  const body = createElementStub("BODY");
+  const documentElement = createElementStub("HTML");
   const document = {
+    ...createElementStub("#document"),
+    body,
+    documentElement,
     getElementById: (id) => elements[id] ?? null,
-    createElement: createElementStub,
+    createElement: (tagName) => createElementStub(tagName.toUpperCase()),
   };
-  const pressKey = (key) => keydownListener({ key, preventDefault() {} });
-  return { document, pressKey };
+  // With nothing focused, browsers send keys to the body.
+  let focused = body;
+  const focus = (name) => {
+    if (name === "nothing") {
+      focused = body;
+      return;
+    }
+    if (name === "board") {
+      focused = elements.board;
+      return;
+    }
+    if (!(name in focusableElements)) {
+      throw new Error(`Unknown element to focus: ${name}`);
+    }
+    focused = createElementStub(focusableElements[name]);
+  };
+  // Keydown bubbles from the focused element up to the document. Every focusable element sits in the body.
+  const pressKey = (key, modifiers = {}) => {
+    const event = { key, target: focused, ctrlKey: false, altKey: false, metaKey: false, ...modifiers, preventDefault() {} };
+    const path = focused === body ? [body, documentElement, document] : [focused, body, documentElement, document];
+    path.forEach((node) => node.keydownListeners.forEach((listener) => listener(event)));
+  };
+  return { document, focus, pressKey };
 }
 
 function nameQuadrant({ x, y }) {
@@ -67,9 +99,20 @@ export function loadLevel(levelNumber) {
   }
 
   return {
-    /** Presses a key on the board as a player would, for example "ArrowUp" or "r". */
+    /** Presses keys as a player would, for example "ArrowUp" or "r". Nothing has focus until `focus` is called. */
     press(...keys) {
-      keys.forEach(page.pressKey);
+      keys.forEach((key) => page.pressKey(key));
+    },
+
+    /** Presses a key while holding "Control", "Alt" or "Meta". */
+    pressWithModifier(modifier, key) {
+      const modifierProperties = { Control: "ctrlKey", Alt: "altKey", Meta: "metaKey" };
+      page.pressKey(key, { [modifierProperties[modifier]]: true });
+    },
+
+    /** Moves focus to "board", "nothing", or another element a player can focus: "link", "button", "summary" or "text field". */
+    focus(name) {
+      page.focus(name);
     },
 
     characterPositions() {
