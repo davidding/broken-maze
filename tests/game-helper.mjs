@@ -132,6 +132,11 @@ export function loadLevel(levelNumber) {
     levelNumber() {
       return vm.runInContext("currentLevel", context) + 1;
     },
+
+    /** The level status line above the board, for example "Level 1" or a completion message. */
+    message() {
+      return page.document.getElementById("subtitle").textContent;
+    },
   };
 }
 
