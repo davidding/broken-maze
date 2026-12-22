@@ -15,9 +15,19 @@
       <p>Solve each level by getting every ball onto the goal in its quadrant, a blue square with a dot in the middle. All four balls move at once as mirror images across the dividing lines, and if any ball is blocked, none of them move. A ball pushes a block, a solid square, one square, but can't push it into a wall, the edge of its quadrant or another block.</p>
     </details>
     <p id="subtitle" class="level-status">Welcome</p>
-    <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board"></div>
+    <div class="board-area">
+      <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board"></div>
+      <div id="win" class="win" role="group" aria-labelledby="win-message" hidden>
+        <div class="win-panel">
+          <p id="win-message" class="win-message"></p>
+          <button type="button" id="win-next" data-key="n">Next level</button>
+          <p id="win-hint" class="win-hint">Press any key to continue</p>
+          <button type="button" id="win-replay" data-key="r">Replay level</button>
+        </div>
+      </div>
+    </div>
     <p id="status" class="visually-hidden" aria-live="assertive" aria-atomic="true"></p>
-    <p class="instructions"><strong>ARROW KEYS</strong> steer the top-left ball, marked with a plus. The other three mirror it. <br /><strong>R</strong> restart level | <strong>P</strong> previous level | <strong>N</strong> next level</p>
+    <p class="instructions"><strong>ARROW KEYS</strong> steer the top-left ball, marked with a plus. The other three mirror it. <br /><strong>R</strong> restart level | <strong>P</strong> previous level | <strong>N</strong> skip level</p>
 
     <div class="credits">
       <p>Conceived/created at Hack Night Dublin #1</p>

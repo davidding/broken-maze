@@ -11,6 +11,7 @@ let fromVert = true;
 
 let currentLevel = 0;
 let levelSolved = false;
+let solvedAt = 0;
 // Level indexes solved during this visit, so replays and level changes keep them.
 const solvedLevels = new Set();
 let balls = [];
@@ -416,6 +417,7 @@ function render() {
   if (!board) {
     return;
   }
+  updateWinMessage();
   board.innerHTML = "";
   board.style.setProperty("--grid-size", String(gridSize));
 
@@ -509,11 +511,6 @@ function checkWin() {
   return true;
 }
 
-function showCompletion(text) {
-  setSubtitle(text);
-  announce(text);
-}
-
 function checkGame() {
   if (levelSolved) {
     return;
@@ -522,17 +519,39 @@ function checkGame() {
     return;
   }
   levelSolved = true;
+  solvedAt = performance.now();
   solvedLevels.add(currentLevel);
+  const message = getWinMessage();
+  setSubtitle(message);
+  announce(message + (hasLevelToContinueTo() ? " Press any key for the next level" : ""));
+}
+
+/** Whether winning leads on to another level. It doesn't on the last level or once every level is solved. */
+function hasLevelToContinueTo() {
+  return currentLevel < levels.length - 1 && solvedLevels.size < levels.length;
+}
+
+function getWinMessage() {
   const levelsLeft = levels.length - solvedLevels.size;
   if (levelsLeft === 0) {
-    showCompletion("All levels complete!");
-    return;
+    return "All levels complete!";
   }
-  if (currentLevel === levels.length - 1) {
-    showCompletion("Level " + (currentLevel + 1) + " complete! " + levelsLeft + (levelsLeft === 1 ? " level" : " levels") + " left. Press P for the previous level");
-    return;
+  const levelComplete = "Level " + (currentLevel + 1) + " complete!";
+  if (hasLevelToContinueTo()) {
+    return levelComplete;
   }
-  showCompletion("Level " + (currentLevel + 1) + " complete! Press N for next level");
+  return levelComplete + " " + levelsLeft + (levelsLeft === 1 ? " level" : " levels") + " left. Press P for the previous level";
+}
+
+/** Shows the win message over the board while the level is solved, and hides it otherwise. */
+function updateWinMessage() {
+  document.getElementById("win").hidden = !levelSolved;
+  if (!levelSolved) { return; }
+  const canContinue = hasLevelToContinueTo();
+  document.getElementById("win-message").textContent = getWinMessage();
+  document.getElementById("win-next").hidden = !canContinue;
+  document.getElementById("win-hint").hidden = !canContinue;
+  document.getElementById("win-replay").hidden = canContinue;
 }
 
 // Levels data
@@ -600,9 +619,37 @@ levels[currentLevel].load();
 // readers pass keys to the page only once the board, an application, has focus.
 const gameBoard = document.getElementById("board");
 
-// Links, buttons, summaries and form controls keep their own keys.
+function isPageOrBoard(target) {
+  return target === gameBoard || target === document.body || target === document.documentElement;
+}
+
+// Links, buttons, summaries and form controls keep their own keys, except the win message's own buttons.
 function hasFocusElsewhere(target) {
-  return target !== gameBoard && target !== document.body && target !== document.documentElement;
+  return !isPageOrBoard(target) && !target.closest(".win");
+}
+
+// Long enough for the win message to appear, so an extra arrow press doesn't skip it.
+const winPause = 600;
+
+/** Whether a key goes on to the next level: any arrow, Enter or character, except those with their own job. */
+function isContinueKey(key) {
+  if (!levelSolved || ["r", "p", "n"].includes(key.toLowerCase())) { return false; }
+  return key.startsWith("Arrow") || key === "Enter" || key.length === 1;
+}
+
+function continueToNextLevel() {
+  if (!hasLevelToContinueTo() || performance.now() - solvedAt < winPause) { return; }
+  pressKey("n");
+}
+
+function pressKey(key) {
+  if (key.startsWith("Arrow")) {
+    moveBalls(key);
+  } else {
+    parseInput(key);
+  }
+  checkGame();
+  render();
 }
 
 document.addEventListener("keydown", function (e) {
@@ -610,20 +657,32 @@ document.addEventListener("keydown", function (e) {
   // Leave browser and OS shortcuts such as Alt+Left (Back) alone.
   if (e.ctrlKey || e.altKey || e.metaKey) { return; }
   const key = e.key;
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(key)) {
+  // Buttons keep Enter and Space for themselves.
+  const isButtonKey = ["Enter", " "].includes(key) && !isPageOrBoard(e.target);
+  if (isContinueKey(key) && !isButtonKey) {
     e.preventDefault();
-  }
-  if (key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight") {
-    moveBalls(key);
-    render();
-    checkGame();
-    render();
+    if (!e.repeat) { continueToNextLevel(); }
     return;
   }
-  const lower = key.toLowerCase();
-  if (["r","p","n"].includes(lower)) {
-    parseInput(key);
-    checkGame();
-    render();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(key)) {
+    e.preventDefault();
+    pressKey(key);
+    return;
+  }
+  if (["r","p","n"].includes(key.toLowerCase())) {
+    pressKey(key);
+  }
+});
+
+document.getElementById("win").addEventListener("click", function (e) {
+  const button = e.target.closest("button");
+  if (button) {
+    pressKey(button.dataset.key);
+  } else {
+    continueToNextLevel();
+  }
+  // The message disappears once used, so send focus to the board instead of losing it.
+  if (!levelSolved) {
+    gameBoard.focus({ preventScroll: true });
   }
 });
