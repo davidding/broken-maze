@@ -12,8 +12,18 @@ function createElementStub(tagName = "DIV") {
     tagName,
     style: { setProperty() {} },
     keydownListeners: [],
-    appendChild() {},
-    setAttribute() {},
+    children: [],
+    attributes: {},
+    appendChild(child) {
+      this.children.push(child);
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    },
+    // The game clears the board by emptying its HTML before each redraw.
+    set innerHTML(html) {
+      this.children = [];
+    },
     addEventListener(type, listener) {
       if (type === "keydown") {
         this.keydownListeners.push(listener);
@@ -127,6 +137,17 @@ export function loadLevel(levelNumber) {
 
     isWon() {
       return vm.runInContext("levelSolved", context);
+    },
+
+    /** What screen readers call each piece on the board, for example "Ball at 1, 1". */
+    pieceLabels() {
+      const { children } = page.document.getElementById("board");
+      return children.map((child) => child.attributes["aria-label"]).filter(Boolean);
+    },
+
+    /** The last message announced to screen readers. */
+    announcement() {
+      return page.document.getElementById("status").textContent;
     },
 
     levelNumber() {
