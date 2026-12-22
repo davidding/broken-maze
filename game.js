@@ -11,7 +11,6 @@ let fromVert = true;
 
 let currentLevel = 0;
 let levelSolved = false;
-let activeQuad = [0, 0];
 let balls = [];
 let blocks = [];
 const levels = [];
@@ -38,15 +37,6 @@ function announce(text) {
 function placeOnGrid(element, x, y) {
   element.style.setProperty("--x", String(x));
   element.style.setProperty("--y", String(y));
-}
-
-function switchQuadrant(column, row) {
-  activeQuad = [column, row];
-  announce((row === 0 ? "Top " : "Bottom ") + (column === 0 ? "left" : "right") + " quadrant active");
-}
-
-function checkActive() {
-  return (this.qx === activeQuad[0] && this.qy === activeQuad[1]);
 }
 
 function checkWalls() {
@@ -106,7 +96,6 @@ function Ball(x, y, gx, gy) {
   this.canLeft = true;
   this.canRight = true;
   this.blocksAround = [null, null, null, null];
-  this.active = checkActive;
   this.goalX = gx;
   this.goalY = gy;
   this.warnUntil = 0;
@@ -114,6 +103,10 @@ function Ball(x, y, gx, gy) {
   this.qxUpdate = function () {
     this.qx = (this.x < quadrantSize ? 0 : 1);
     this.qy = (this.y < quadrantSize ? 0 : 1);
+  };
+
+  this.isLead = function () {
+    return this.qx === 0 && this.qy === 0;
   };
 
   this.win = function () {
@@ -187,61 +180,62 @@ function Ball(x, y, gx, gy) {
     this.qxUpdate();
   };
 
+  // The lead character takes the step the player chose; the others mirror it.
   this.parseInput = function (key) {
     if (key === "ArrowUp") {
-      if (this.qy === activeQuad[1] && this.canUp && ((this.qy === 0 && fromHoriz) || (this.qy === 1 && toHoriz))) {
+      if (this.qy === 0 && this.canUp && fromHoriz) {
         this.move("up");
-      } else if (this.qy !== activeQuad[1] && this.canDown && ((this.qy === 0 && toHoriz) || (this.qy === 1 && fromHoriz))) {
+      } else if (this.qy === 1 && this.canDown && fromHoriz) {
         this.move("down");
       }
 
-      if (this.qy === activeQuad[1] && !this.canUp) {
+      if (this.qy === 0 && !this.canUp) {
         this.warn();
       }
-      if (this.qy !== activeQuad[1] && !this.canDown) {
+      if (this.qy === 1 && !this.canDown) {
         this.warn();
       }
     }
 
     if (key === "ArrowDown") {
-      if (this.qy !== activeQuad[1] && this.canUp && ((this.qy === 0 && fromHoriz) || (this.qy === 1 && toHoriz))) {
+      if (this.qy === 1 && this.canUp && toHoriz) {
         this.move("up");
-      } else if (this.qy === activeQuad[1] && this.canDown && ((this.qy === 0 && toHoriz) || (this.qy === 1 && fromHoriz))) {
+      } else if (this.qy === 0 && this.canDown && toHoriz) {
         this.move("down");
       }
 
-      if (this.qy !== activeQuad[1] && !this.canUp) {
+      if (this.qy === 1 && !this.canUp) {
         this.warn();
       }
-      if (this.qy === activeQuad[1] && !this.canDown) {
+      if (this.qy === 0 && !this.canDown) {
         this.warn();
       }
     }
 
     if (key === "ArrowLeft") {
-      if (this.qx === activeQuad[0] && this.canLeft && ((this.qx === 0 && fromVert) || (this.qx === 1 && toVert))) {
+      if (this.qx === 0 && this.canLeft && fromVert) {
         this.move("left");
-      } else if (this.qx !== activeQuad[0] && this.canRight && ((this.qx === 0 && toVert) || (this.qx === 1 && fromVert))) {
+      } else if (this.qx === 1 && this.canRight && fromVert) {
         this.move("right");
       }
-      if (this.qx === activeQuad[0] && !this.canLeft) {
+      if (this.qx === 0 && !this.canLeft) {
         this.warn();
       }
-      if (this.qx !== activeQuad[0] && !this.canRight) {
+      if (this.qx === 1 && !this.canRight) {
         this.warn();
       }
     }
 
     if (key === "ArrowRight") {
-      if (this.qx !== activeQuad[0] && this.canLeft && ((this.qx === 0 && fromVert) || (this.qx === 1 && toVert))) {
+      if (this.qx === 1 && this.canLeft && toVert) {
         this.move("left");
-      } else if (this.qx === activeQuad[0] && this.canRight && ((this.qx === 0 && toVert) || (this.qx === 1 && fromVert))) {
+      } else if (this.qx === 0 && this.canRight && toVert) {
         this.move("right");
       }
-      if (this.qx !== activeQuad[0] && !this.canLeft) {
+      if (this.qx === 1 && !this.canLeft) {
         this.warn();
       }
-      if (this.qx === activeQuad[0] && !this.canRight) {
+      if (this.qx === 0 && !this.canRight) {
         this.warn();
       }
     }
@@ -254,10 +248,10 @@ function Ball(x, y, gx, gy) {
     board.appendChild(goal);
 
     const ball = document.createElement("div");
-    ball.className = "ball" + (this.active() ? " active" : "");
+    ball.className = "ball" + (this.isLead() ? " lead" : "");
     placeOnGrid(ball, this.x, this.y);
     ball.setAttribute("role", "img");
-    ball.setAttribute("aria-label", "Ball at " + (this.x + 1) + ", " + (this.y + 1) + (this.active() ? "; active quadrant" : ""));
+    ball.setAttribute("aria-label", (this.isLead() ? "Lead ball at " : "Ball at ") + (this.x + 1) + ", " + (this.y + 1));
     ball.setAttribute("data-x", String(this.x));
     ball.setAttribute("data-y", String(this.y));
     board.appendChild(ball);
@@ -269,7 +263,6 @@ function Block(x, y) {
   this.y = y;
   this.qx = (this.x < quadrantSize ? 0 : 1);
   this.qy = (this.y < quadrantSize ? 0 : 1);
-  this.active = checkActive;
   this.canUp = true;
   this.canDown = true;
   this.canLeft = true;
@@ -322,7 +315,7 @@ function Block(x, y) {
 
   this.draw = function (board) {
     const block = document.createElement("div");
-    block.className = "block" + (this.active() ? " active" : "") + (this.isOnGoal() ? " on-goal" : "");
+    block.className = "block" + (this.isOnGoal() ? " on-goal" : "");
     placeOnGrid(block, this.x, this.y);
     block.setAttribute("role", "img");
     block.setAttribute("aria-label", "Block at " + (this.x + 1) + ", " + (this.y + 1));
@@ -341,7 +334,6 @@ function Level() {
   this.load = function () {
     setSubtitle("Level " + (currentLevel + 1));
 
-    activeQuad = [0, 0];
     balls = [];
     blocks = [];
     levelSolved = false;
@@ -455,9 +447,6 @@ function render() {
     blocks[k].draw(board);
   }
 
-  // mask
-  drawMask(board);
-
   // warnings
   const now = performance.now();
   for (let i = 0; i < balls.length; i++) {
@@ -470,26 +459,8 @@ function render() {
   }
 }
 
-function drawMask(board) {
-  for (let i = 0; i < 2; i++) {
-    for (let j = 0; j < 2; j++) {
-      if (i !== activeQuad[0] || j !== activeQuad[1]) {
-        const mask = document.createElement("div");
-        mask.className = "mask";
-        placeOnGrid(mask, i * quadrantSize, j * quadrantSize);
-        board.appendChild(mask);
-        continue;
-      }
-      // Only visible in forced-colors mode, where the mask tint is unavailable.
-      const frame = document.createElement("div");
-      frame.className = "active-quadrant";
-      placeOnGrid(frame, i * quadrantSize, j * quadrantSize);
-      board.appendChild(frame);
-    }
-  }
-}
-
 function moveBalls(keyCode) {
+  // A solved level stays frozen so the board keeps matching the completion message.
   if (levelSolved) { return; }
   globalCheck();
   const positionsBefore = balls.map((ball) => ball.x + "," + ball.y).join(";");
@@ -524,22 +495,6 @@ function parseInput(key) {
   }
   if ((lower === "n") && currentLevel < levels.length - 1) {
     goToLevel(currentLevel + 1);
-    return;
-  }
-
-  // A solved level stays frozen so the board keeps matching the completion message.
-  if (levelSolved) { return; }
-
-  if ((lower === "a") && activeQuad[0] > 0) {
-    switchQuadrant(0, activeQuad[1]);
-  } else if ((lower === "d") && activeQuad[0] < 1) {
-    switchQuadrant(1, activeQuad[1]);
-  } else if ((lower === "w") && activeQuad[1] > 0) {
-    switchQuadrant(activeQuad[0], 0);
-  } else if ((lower === "s") && activeQuad[1] < 1) {
-    switchQuadrant(activeQuad[0], 1);
-  } else if (key && key.indexOf("Arrow") === 0) {
-    moveBalls(key);
   }
 }
 
@@ -658,7 +613,7 @@ document.addEventListener("keydown", function (e) {
     return;
   }
   const lower = key.toLowerCase();
-  if (["r","p","n","w","a","s","d"].includes(lower)) {
+  if (["r","p","n"].includes(lower)) {
     parseInput(key);
     checkGame();
     render();

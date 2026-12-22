@@ -126,8 +126,6 @@ h1 {
 .wall,
 .block,
 .ball,
-.mask,
-.active-quadrant,
 .warn {
   left: calc(var(--x) * var(--square));
   top: calc(var(--y) * var(--square));
@@ -219,10 +217,6 @@ h1 {
   box-sizing: border-box;
 }
 
-.block.active {
-  background: rgb(187, 51, 0);
-}
-
 /* A block covers the goal beneath it, so repeat the goal's dot on top. */
 .block.on-goal::after {
   content: "";
@@ -249,18 +243,26 @@ h1 {
   border: 2px solid #000;
 }
 
-.ball.active {
+/* The lead character's plus stands for the four arrow keys. */
+.ball.lead {
   background: rgb(204, 102, 70);
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75);
 }
 
-.mask {
+.ball.lead::before,
+.ball.lead::after {
+  content: "";
   position: absolute;
-  z-index: 6;
-  width: 50%;
-  height: 50%;
-  background-color: rgba(204, 102, 70, 0.5);
-  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: 60%;
+  height: 20%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+}
+
+.ball.lead::after {
+  width: 20%;
+  height: 60%;
 }
 
 .warn {
@@ -274,15 +276,6 @@ h1 {
   outline-offset: -2px;
   box-shadow: inset 0 0 0 2px #000;
   box-sizing: border-box;
-}
-
-.active-quadrant {
-  display: none;
-  position: absolute;
-  z-index: 2;
-  width: 50%;
-  height: 50%;
-  pointer-events: none;
 }
 
 /* Forced colors drop our backgrounds, so use system colors and tell pieces apart by shape and line style. */
@@ -307,16 +300,6 @@ h1 {
     background: CanvasText;
   }
 
-  .mask {
-    display: none;
-  }
-
-  .active-quadrant {
-    display: block;
-    outline: 3px solid Highlight;
-    outline-offset: -5px;
-  }
-
   .goal {
     background: none;
     border: none;
@@ -334,9 +317,13 @@ h1 {
     border-color: CanvasText;
   }
 
-  .ball.active,
-  .block.active {
+  .ball.lead {
     background: CanvasText;
+  }
+
+  .ball.lead::before,
+  .ball.lead::after {
+    background: Canvas;
   }
 
   .block.on-goal::after {
@@ -344,10 +331,6 @@ h1 {
     height: 25%;
     border: none;
     background: CanvasText;
-  }
-
-  .block.active.on-goal::after {
-    background: Canvas;
   }
 
   .warn {
