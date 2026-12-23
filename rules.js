@@ -1,6 +1,6 @@
 // The rules of the game. Nothing here touches the page, so tests and tools can import it.
 
-const quadrantSize = 5;
+export const quadrantSize = 5;
 export const gridSize = quadrantSize * 2;
 
 /** The step each direction takes in the top-left quadrant. */
@@ -25,15 +25,10 @@ function isSameQuadrant(first, second) {
   return firstQuadrant.column === secondQuadrant.column && firstQuadrant.row === secondQuadrant.row;
 }
 
-/** Whether a piece is in the top-left quadrant, whose character moves the way the player chooses. */
-export function isInLeadQuadrant(square) {
-  const { column, row } = getQuadrant(square);
+/** Whether this is the top-left character, which moves the way the player chooses. */
+export function isLeadCharacter(character) {
+  const { column, row } = getQuadrant(character);
   return column === 0 && row === 0;
-}
-
-/** Whether a square is on the darker half of the checkerboard, which restarts in each quadrant. */
-export function isAlternateSquare({ x, y }) {
-  return ((x % quadrantSize) + (y % quadrantSize)) % 2 !== 0;
 }
 
 function getMirroredStep(character, direction) {
@@ -83,10 +78,10 @@ export function getGoals(level) {
 }
 
 /**
- * Makes one mirrored move. If any character is obstructed, none of them move.
+ * Tries one mirrored move. If any character is obstructed, none of them move.
  * `obstructed` has one entry for each character, in order.
  */
-export function makeMove(level, positions, direction) {
+export function tryMove(level, positions, direction) {
   const { characters, blocks } = positions;
   const characterSteps = characters.map((character) => getMirroredStep(character, direction));
   const obstructed = characters.map((character, index) => isObstructed(level, blocks, character, characterSteps[index]));
@@ -102,7 +97,8 @@ export function makeMove(level, positions, direction) {
   return { positions: { characters: movedCharacters, blocks: movedBlocks }, obstructed };
 }
 
-export function areAllOnGoals(level, { characters }) {
+/** Whether every character is on its goal. */
+export function isSolved(level, { characters }) {
   const goals = getGoals(level);
   return characters.every((character, index) => isSameSquare(character, goals[index]));
 }

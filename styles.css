@@ -44,7 +44,7 @@ h1 {
 }
 
 .board {
-  /* game.js sets --grid-size; every piece is sized and placed in squares. */
+  /* board.js sets --grid-size; every piece is sized and placed in squares. */
   --square: calc(100% / var(--grid-size));
   position: relative;
   aspect-ratio: 1;

@@ -1,7 +1,7 @@
 // The only way tests of the whole game reach it. When the game is restructured, change this file, not those tests.
-import { startGame } from "../game.js";
+import { startGame } from "../start-game.js";
 import { levels } from "../levels.js";
-import { areAllOnGoals, getStartingPositions, makeMove } from "../rules.js";
+import { getStartingPositions, isSolved, tryMove } from "../rules.js";
 
 const quadrantSize = 5;
 const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
@@ -95,11 +95,11 @@ function startOnLevel(levelNumber) {
   // Warnings only redraw the board later, which tests don't look at.
   // Time stands still unless a test moves it on.
   const clock = { now: 0 };
-  const game = startGame({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
+  const gameState = startGame({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
   for (let current = 1; current < levelNumber; current++) {
     page.pressKey("n");
   }
-  return { page, game, clock };
+  return { page, gameState, clock };
 }
 
 /**
@@ -107,9 +107,9 @@ function startOnLevel(levelNumber) {
  * Characters are named by the quadrant they start in; the lead character is `topLeft`.
  */
 export function loadLevel(levelNumber) {
-  const { page, game, clock } = startOnLevel(levelNumber);
+  const { page, gameState, clock } = startOnLevel(levelNumber);
 
-  const readCharacters = () => game.getState().positions.characters;
+  const readCharacters = () => gameState.getSnapshot().positions.characters;
   const characterQuadrants = readCharacters().map(nameQuadrant);
   if (new Set(characterQuadrants).size !== startingQuadrants.length) {
     throw new Error(`Level ${levelNumber} does not start with one character in each quadrant`);
@@ -149,11 +149,11 @@ export function loadLevel(levelNumber) {
 
     /** Block positions sorted by row, then column, so tests don't depend on the order in the level data. */
     blockPositions() {
-      return game.getState().positions.blocks.toSorted((first, second) => first.y - second.y || first.x - second.x);
+      return gameState.getSnapshot().positions.blocks.toSorted((first, second) => first.y - second.y || first.x - second.x);
     },
 
     isWon() {
-      return game.getState().isSolved;
+      return gameState.getSnapshot().isSolved;
     },
 
     /** What screen readers call each piece on the board, for example "Ball at 1, 1". */
@@ -168,7 +168,7 @@ export function loadLevel(levelNumber) {
     },
 
     levelNumber() {
-      return game.getState().levelIndex + 1;
+      return gameState.getSnapshot().levelNumber;
     },
 
     /** The message over the board after a win, or null while it is hidden. */
@@ -206,9 +206,9 @@ export function findShortestSolution(levelNumber) {
     const next = [];
     for (const { positions, keys } of frontier) {
       for (const [direction, key] of Object.entries(directionKeys)) {
-        const { positions: reached } = makeMove(level, positions, direction);
+        const { positions: reached } = tryMove(level, positions, direction);
         const path = [...keys, key];
-        if (areAllOnGoals(level, reached)) {
+        if (isSolved(level, reached)) {
           return path;
         }
         const state = JSON.stringify(reached);
