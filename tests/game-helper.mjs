@@ -1,12 +1,12 @@
-// The only way tests reach the game. When game.js is restructured, change this file, not the tests.
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
+// The only way tests of the whole game reach it. When the game is restructured, change this file, not those tests.
+import { startGame } from "../start-game.js";
+import { levels } from "../levels.js";
+import { getStartingPositions, isSolved, tryMove } from "../rules.js";
 
-const gameSource = readFileSync(new URL("../game.js", import.meta.url), "utf8");
 const quadrantSize = 5;
 const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
 
-// game.js draws into the page as it loads, so give it just enough of a page to run.
+// The game draws into the page as it starts, so give it just enough of a page to run.
 function createElementStub(tagName = "DIV") {
   return {
     tagName,
@@ -90,15 +90,16 @@ function nameQuadrant({ x, y }) {
   return vertical + horizontal;
 }
 
-function startGame(levelNumber) {
+function startOnLevel(levelNumber) {
   const page = createPageStub();
   // Warnings only redraw the board later, which tests don't look at.
   // Time stands still unless a test moves it on.
   const clock = { now: 0 };
-  const context = vm.createContext({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
-  vm.runInContext(gameSource, context);
-  vm.runInContext(`goToLevel(${levelNumber - 1})`, context);
-  return { page, context, clock };
+  const gameState = startGame({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
+  for (let current = 1; current < levelNumber; current++) {
+    page.pressKey("n");
+  }
+  return { page, gameState, clock };
 }
 
 /**
@@ -106,11 +107,9 @@ function startGame(levelNumber) {
  * Characters are named by the quadrant they start in; the lead character is `topLeft`.
  */
 export function loadLevel(levelNumber) {
-  const { page, context, clock } = startGame(levelNumber);
+  const { page, gameState, clock } = startOnLevel(levelNumber);
 
-  // Copy positions out of the game's realm so deepStrictEqual compares them with plain objects.
-  const readPositions = (pieces) => Array.from(vm.runInContext(pieces, context), ({ x, y }) => ({ x, y }));
-  const readCharacters = () => readPositions("balls");
+  const readCharacters = () => gameState.getSnapshot().positions.characters;
   const characterQuadrants = readCharacters().map(nameQuadrant);
   if (new Set(characterQuadrants).size !== startingQuadrants.length) {
     throw new Error(`Level ${levelNumber} does not start with one character in each quadrant`);
@@ -150,11 +149,11 @@ export function loadLevel(levelNumber) {
 
     /** Block positions sorted by row, then column, so tests don't depend on the order in the level data. */
     blockPositions() {
-      return readPositions("blocks").sort((first, second) => first.y - second.y || first.x - second.x);
+      return gameState.getSnapshot().positions.blocks.toSorted((first, second) => first.y - second.y || first.x - second.x);
     },
 
     isWon() {
-      return vm.runInContext("levelSolved", context);
+      return gameState.getSnapshot().isSolved;
     },
 
     /** What screen readers call each piece on the board, for example "Ball at 1, 1". */
@@ -169,7 +168,7 @@ export function loadLevel(levelNumber) {
     },
 
     levelNumber() {
-      return vm.runInContext("currentLevel", context) + 1;
+      return gameState.getSnapshot().levelNumber;
     },
 
     /** The message over the board after a win, or null while it is hidden. */
@@ -192,48 +191,30 @@ export function loadLevel(levelNumber) {
   };
 }
 
-const arrowKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+const directionKeys = { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
 
 /**
  * Returns the arrow keys of one shortest winning solution for a level, or null if it can't be won.
  * Solutions are worked out on each run so they aren't kept in the repository.
  */
 export function findShortestSolution(levelNumber) {
-  const { page, context } = startGame(levelNumber);
-  // Replaying every path from the start is too slow for level 10, so the search sets positions directly.
-  const readState = vm.runInContext(
-    "() => JSON.stringify([balls.map(({ x, y }) => [x, y]), blocks.map(({ x, y }) => [x, y])])",
-    context,
-  );
-  const restoreState = vm.runInContext(
-    `(state) => {
-      const [characters, blockPositions] = JSON.parse(state);
-      const place = (piece, [x, y]) => { piece.x = x; piece.y = y; piece.qxUpdate(); };
-      characters.forEach((position, index) => place(balls[index], position));
-      blockPositions.forEach((position, index) => place(blocks[index], position));
-      levelSolved = false;
-    }`,
-    context,
-  );
-  const isWon = () => vm.runInContext("levelSolved", context);
-
-  const start = readState();
-  const paths = new Map([[start, []]]);
-  let frontier = [start];
+  const level = levels[levelNumber - 1];
+  const start = getStartingPositions(level);
+  const seen = new Set([JSON.stringify(start)]);
+  let frontier = [{ positions: start, keys: [] }];
   while (frontier.length > 0) {
     const next = [];
-    for (const state of frontier) {
-      for (const key of arrowKeys) {
-        restoreState(state);
-        page.pressKey(key);
-        const path = [...paths.get(state), key];
-        if (isWon()) {
+    for (const { positions, keys } of frontier) {
+      for (const [direction, key] of Object.entries(directionKeys)) {
+        const { positions: reached } = tryMove(level, positions, direction);
+        const path = [...keys, key];
+        if (isSolved(level, reached)) {
           return path;
         }
-        const reached = readState();
-        if (!paths.has(reached)) {
-          paths.set(reached, path);
-          next.push(reached);
+        const state = JSON.stringify(reached);
+        if (!seen.has(state)) {
+          seen.add(state);
+          next.push({ positions: reached, keys: path });
         }
       }
     }
