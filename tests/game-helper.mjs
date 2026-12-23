@@ -43,6 +43,11 @@ function createPageStub() {
     board: createElementStub(),
     subtitle: createElementStub(),
     status: createElementStub(),
+    win: createElementStub(),
+    "win-message": createElementStub(),
+    "win-next": createElementStub("BUTTON"),
+    "win-hint": createElementStub(),
+    "win-replay": createElementStub("BUTTON"),
   };
   const body = createElementStub("BODY");
   const documentElement = createElementStub("HTML");
@@ -67,7 +72,8 @@ function createPageStub() {
     if (!(name in focusableElements)) {
       throw new Error(`Unknown element to focus: ${name}`);
     }
-    focused = createElementStub(focusableElements[name]);
+    // None of these sit inside the win message.
+    focused = { ...createElementStub(focusableElements[name]), closest: () => null };
   };
   // Keydown bubbles from the focused element up to the document. Every focusable element sits in the body.
   const pressKey = (key, modifiers = {}) => {
@@ -87,10 +93,12 @@ function nameQuadrant({ x, y }) {
 function startGame(levelNumber) {
   const page = createPageStub();
   // Warnings only redraw the board later, which tests don't look at.
-  const context = vm.createContext({ document: page.document, performance, setTimeout() {} });
+  // Time stands still unless a test moves it on.
+  const clock = { now: 0 };
+  const context = vm.createContext({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
   vm.runInContext(gameSource, context);
   vm.runInContext(`goToLevel(${levelNumber - 1})`, context);
-  return { page, context };
+  return { page, context, clock };
 }
 
 /**
@@ -98,7 +106,7 @@ function startGame(levelNumber) {
  * Characters are named by the quadrant they start in; the lead character is `topLeft`.
  */
 export function loadLevel(levelNumber) {
-  const { page, context } = startGame(levelNumber);
+  const { page, context, clock } = startGame(levelNumber);
 
   // Copy positions out of the game's realm so deepStrictEqual compares them with plain objects.
   const readPositions = (pieces) => Array.from(vm.runInContext(pieces, context), ({ x, y }) => ({ x, y }));
@@ -112,6 +120,16 @@ export function loadLevel(levelNumber) {
     /** Presses keys as a player would, for example "ArrowUp" or "r". Nothing has focus until `focus` is called. */
     press(...keys) {
       keys.forEach((key) => page.pressKey(key));
+    },
+
+    /** Lets time pass, in milliseconds. */
+    wait(milliseconds) {
+      clock.now += milliseconds;
+    },
+
+    /** The key press browsers repeat while a key is held down. */
+    holdDown(key) {
+      page.pressKey(key, { repeat: true });
     },
 
     /** Presses a key while holding "Control", "Alt" or "Meta". */
@@ -152,6 +170,19 @@ export function loadLevel(levelNumber) {
 
     levelNumber() {
       return vm.runInContext("currentLevel", context) + 1;
+    },
+
+    /** The message over the board after a win, or null while it is hidden. */
+    winMessage() {
+      if (page.document.getElementById("win").hidden) {
+        return null;
+      }
+      return page.document.getElementById("win-message").textContent;
+    },
+
+    /** The buttons the win message offers: "next", "replay" or both. */
+    winButtons() {
+      return ["next", "replay"].filter((name) => !page.document.getElementById(`win-${name}`).hidden);
     },
 
     /** The level status line above the board, for example "Level 1" or a completion message. */

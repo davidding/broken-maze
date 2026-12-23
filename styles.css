@@ -30,9 +30,7 @@ h1 {
   line-height: 1.5;
 }
 
-.board {
-  /* game.js sets --grid-size; every piece is sized and placed in squares. */
-  --square: calc(100% / var(--grid-size));
+.board-area {
   position: relative;
   /*
    * Fit the width and the height of the window. Game keys work without focusing
@@ -42,8 +40,16 @@ h1 {
    */
   width: min(100%, calc(100vh - 11rem));
   width: min(100%, calc(100dvh - 11rem));
-  aspect-ratio: 1;
   margin: 8px 0;
+}
+
+.board {
+  /* game.js sets --grid-size; every piece is sized and placed in squares. */
+  --square: calc(100% / var(--grid-size));
+  position: relative;
+  aspect-ratio: 1;
+  /* Keeps the pieces' layers inside the board, below the win message. */
+  isolation: isolate;
   border: 4px solid #000;
   background: #aaa;
   overflow: hidden;
@@ -109,7 +115,7 @@ h1 {
     margin: 0;
   }
 
-  .board {
+  .board-area {
     grid-area: board;
     width: 100%;
     margin: 8px 0 0;
@@ -276,6 +282,67 @@ h1 {
   outline-offset: -2px;
   box-shadow: inset 0 0 0 2px #000;
   box-sizing: border-box;
+}
+
+/* Appears just after the winning move, so players first see the balls land. */
+.win {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.55);
+  animation: show-win 200ms 350ms both;
+}
+
+.win[hidden] {
+  display: none;
+}
+
+@keyframes show-win {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win {
+    animation-duration: 1ms;
+  }
+}
+
+.win-panel {
+  display: grid;
+  gap: 8px;
+  max-width: 18rem;
+  padding: 16px 24px;
+  background: #fff;
+  border: 4px solid #000;
+  text-align: center;
+}
+
+.win-message {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.win-hint {
+  margin: 0;
+}
+
+/* Touch screens have no keys to press; the button is enough. */
+@media (hover: none) and (pointer: coarse) {
+  .win-hint {
+    display: none;
+  }
+}
+
+.win button {
+  min-height: 48px;
+  font: inherit;
+  font-weight: bold;
+  touch-action: manipulation;
 }
 
 /* Forced colors drop our backgrounds, so use system colors and tell pieces apart by shape and line style. */
