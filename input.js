@@ -5,7 +5,12 @@ const solvedPause = 600;
 /** Turns key presses, and clicks on the solved message, into requests to the game. */
 export function listenForInput({ document, performance }, gameState) {
   const board = document.getElementById("board");
-  const levelActions = { r: gameState.restartLevel, p: gameState.goToPreviousLevel, n: gameState.goToNextLevel };
+  const levelActions = {
+    z: gameState.undoMove,
+    r: gameState.restartLevel,
+    p: gameState.goToPreviousLevel,
+    n: gameState.goToNextLevel,
+  };
   let solvedAt = 0;
 
   function isLevelKey(key) {

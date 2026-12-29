@@ -2,11 +2,14 @@ import { getStartingPositions, isSolved, tryMove } from "./rules.js";
 
 /**
  * Keeps the level being played, where its pieces are and which levels are solved.
- * Calls `onChange` with what happened: "moved", "blocked", "restarted" or "levelChanged".
+ * Calls `onChange` with what happened: "moved", "blocked", "undone", "nothingToUndo",
+ * "restarted" or "levelChanged".
  */
 export function createGameState(levels, onChange) {
   let levelIndex = 0;
   let positions = getStartingPositions(levels[levelIndex]);
+  // Where the pieces were before each move in this level, oldest first.
+  let history = [];
   // Level indexes solved during this visit, so replays and level changes keep them.
   const solvedLevels = new Set();
 
@@ -22,6 +25,7 @@ export function createGameState(levels, onChange) {
       onChange({ type: "blocked", obstructed });
       return;
     }
+    history.push(positions);
     positions = newPositions;
     if (isLevelSolved()) {
       markLevelSolved();
@@ -33,15 +37,30 @@ export function createGameState(levels, onChange) {
     solvedLevels.add(levelIndex);
   }
 
-  function restartLevel() {
+  function undoMove() {
+    if (isLevelSolved()) { return; }
+    if (history.length === 0) {
+      onChange({ type: "nothingToUndo" });
+      return;
+    }
+    positions = history.pop();
+    onChange({ type: "undone" });
+  }
+
+  function resetPositions() {
     positions = getStartingPositions(levels[levelIndex]);
+    history = [];
+  }
+
+  function restartLevel() {
+    resetPositions();
     onChange({ type: "restarted" });
   }
 
   function goToLevel(index) {
     if (index < 0 || index >= levels.length) { return; }
     levelIndex = index;
-    positions = getStartingPositions(levels[levelIndex]);
+    resetPositions();
     onChange({ type: "levelChanged" });
   }
 
@@ -66,5 +85,5 @@ export function createGameState(levels, onChange) {
     };
   }
 
-  return { move, restartLevel, goToNextLevel, goToPreviousLevel, getSnapshot };
+  return { move, undoMove, restartLevel, goToNextLevel, goToPreviousLevel, getSnapshot };
 }
