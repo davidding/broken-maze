@@ -13,6 +13,7 @@ function createElementStub(tagName = "DIV") {
     style: { setProperty() {} },
     keydownListeners: [],
     children: [],
+    timesCleared: 0,
     attributes: {},
     appendChild(child) {
       this.children.push(child);
@@ -23,6 +24,7 @@ function createElementStub(tagName = "DIV") {
     // The game clears the board by emptying its HTML before each redraw.
     set innerHTML(html) {
       this.children = [];
+      this.timesCleared += 1;
     },
     addEventListener(type, listener) {
       if (type === "keydown") {
@@ -160,6 +162,11 @@ export function loadLevel(levelNumber) {
     pieceLabels() {
       const { children } = page.document.getElementById("board");
       return children.map((child) => child.attributes["aria-label"]).filter(Boolean);
+    },
+
+    /** How many times the board has been drawn since the game started. */
+    drawCount() {
+      return page.document.getElementById("board").timesCleared;
     },
 
     /** The last message announced to screen readers. */
