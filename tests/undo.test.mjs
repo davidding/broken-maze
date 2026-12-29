@@ -70,18 +70,29 @@ describe("undo", () => {
     });
   }
 
-  test("Z does nothing after a win", () => {
+  test("after a win, Z goes to the next level like other letters, and undoes nothing", () => {
     const game = loadLevel(1);
     game.press(...findShortestSolution(1));
     const solved = readPieces(game);
-    const announcement = game.announcement();
-    // Long enough that any other letter would go on to the next level.
-    game.wait(1000);
+    // Straight after the win, the pause that protects the solved message applies to Z too.
     game.press("z");
     assert.equal(game.levelNumber(), 1);
     assert.deepEqual(readPieces(game), solved);
-    assert.equal(game.winMessage(), "Level 1 complete!");
-    assert.equal(game.announcement(), announcement);
+    game.wait(1000);
+    game.press("z");
+    assert.equal(game.levelNumber(), 2);
+    assert.deepEqual(readPieces(game), readPieces(loadLevel(2)));
+  });
+
+  test("Z does nothing on a solved level that doesn't lead on to another", () => {
+    const game = loadLevel(10);
+    game.press(...findShortestSolution(10));
+    const solved = readPieces(game);
+    game.wait(1000);
+    game.press("z");
+    assert.equal(game.levelNumber(), 10);
+    assert.equal(game.isWon(), true);
+    assert.deepEqual(readPieces(game), solved);
   });
 
   for (const modifier of ["Control", "Alt", "Meta"]) {

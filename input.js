@@ -5,12 +5,7 @@ const solvedPause = 600;
 /** Turns key presses, and clicks on the solved message, into requests to the game. */
 export function listenForInput({ document, performance }, gameState) {
   const board = document.getElementById("board");
-  const levelActions = {
-    z: gameState.undoMove,
-    r: gameState.restartLevel,
-    p: gameState.goToPreviousLevel,
-    n: gameState.goToNextLevel,
-  };
+  const levelActions = { r: gameState.restartLevel, p: gameState.goToPreviousLevel, n: gameState.goToNextLevel };
   let solvedAt = 0;
 
   function isLevelKey(key) {
@@ -65,6 +60,11 @@ export function listenForInput({ document, performance }, gameState) {
     }
     if (isLevelKey(key)) {
       levelActions[key.toLowerCase()]();
+      return;
+    }
+    // Not a level key, so that on a solved level it continues like other letters.
+    if (key.toLowerCase() === "z") {
+      gameState.undoMove();
     }
   });
 
