@@ -169,6 +169,11 @@ export function loadLevel(levelNumber) {
       return page.document.getElementById("board").timesCleared;
     },
 
+    /** How many characters are marked as blocked on the board. */
+    warningCount() {
+      return page.document.getElementById("board").children.filter((child) => child.className === "warn").length;
+    },
+
     /** The last message announced to screen readers. */
     announcement() {
       return page.document.getElementById("status").textContent;

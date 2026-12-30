@@ -60,6 +60,11 @@ export function listenForInput({ document, performance }, gameState) {
     }
     if (isLevelKey(key)) {
       levelActions[key.toLowerCase()]();
+      return;
+    }
+    // Not a level key, so that on a solved level it continues like other letters.
+    if (key.toLowerCase() === "z") {
+      gameState.undoMove();
     }
   });
 

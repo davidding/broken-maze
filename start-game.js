@@ -48,6 +48,12 @@ export function startGame(window) {
       warnObstructed(obstructed);
       messages.announce("Blocked");
     },
+    undone: () => {
+      // The warning belongs to the position that was just left.
+      warningEnds = [];
+      messages.announce("Move undone");
+    },
+    nothingToUndo: () => messages.announce("Nothing to undo"),
     restarted: () => {
       showLevelStart();
       messages.announce("Level restarted");
