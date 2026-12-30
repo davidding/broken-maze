@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createGameState } from "../game-state.js";
 import { findShortestSolution, loadLevel } from "./game-helper.mjs";
 
 const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -33,6 +34,16 @@ describe("undo", () => {
     const game = loadLevel(1);
     const start = readPieces(game);
     game.press("ArrowDown", "Z");
+    assert.deepEqual(readPieces(game), start);
+  });
+
+  test("holding Z keeps taking back moves", () => {
+    const game = loadLevel(1);
+    const start = readPieces(game);
+    game.press("ArrowDown", "ArrowRight");
+    assert.notDeepEqual(readPieces(game), start);
+    game.press("z");
+    game.holdDown("z");
     assert.deepEqual(readPieces(game), start);
   });
 
@@ -93,6 +104,24 @@ describe("undo", () => {
     assert.equal(game.levelNumber(), 10);
     assert.equal(game.isWon(), true);
     assert.deepEqual(readPieces(game), solved);
+  });
+
+  // Keys never reach undo on a solved level, so ask the game directly.
+  test("a winning move can't be undone, whatever asks for it", () => {
+    const changes = [];
+    const level = {
+      characters: [[0, 0, 1, 0], [9, 0, 8, 0], [9, 9, 8, 9], [0, 9, 1, 9]],
+      horizontalWalls: [],
+      verticalWalls: [],
+      blocks: [],
+    };
+    const gameState = createGameState([level], ({ type }) => changes.push(type));
+    gameState.move("right");
+    const solved = gameState.getSnapshot();
+    assert.equal(solved.isSolved, true);
+    gameState.undoMove();
+    assert.deepEqual(gameState.getSnapshot(), solved);
+    assert.deepEqual(changes, ["moved"]);
   });
 
   for (const modifier of ["Control", "Alt", "Meta"]) {
