@@ -30,6 +30,11 @@ h1 {
   line-height: 1.5;
 }
 
+/* Keeps each key on the same line as what it does. */
+.key-help {
+  white-space: nowrap;
+}
+
 .board-area {
   position: relative;
   /*
