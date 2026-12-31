@@ -38,10 +38,8 @@ describe("lead character", () => {
     assert.doesNotMatch(loadLevel(6).pieceLabels().join("; "), /quadrant/i);
   });
 
-  test("the instructions explain the lead character and don't mention W, A, S and D", () => {
-    const instructions = page.match(/<p class="instructions">(.*?)<\/p>/s)[1].replace(/<[^>]+>/g, "");
-    assert.match(instructions, /top-left ball/);
-    assert.match(instructions, /mirror/);
+  test("the instructions don't mention W, A, S and D or switching", () => {
+    const instructions = page.match(/<section id="intro".*?<\/section>/s)[0].replace(/<[^>]+>/g, "");
     assert.doesNotMatch(instructions, /W A S D|switch/i);
   });
 

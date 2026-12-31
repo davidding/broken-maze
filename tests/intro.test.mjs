@@ -29,10 +29,11 @@ describe("intro pane in the page", () => {
     assert.match(page, /<button[^>]*id="help"[^>]*aria-expanded="true"/);
   });
 
-  test("it has the goal, the mirroring, the controls, the ? shortcut and a Start button", () => {
-    for (const text of [/onto their goals/, /mirror/, /<strong>arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Start<\/button>/]) {
+  test("it has the controls, the ? shortcut and a Start button, and leaves the rules to be discovered", () => {
+    for (const text of [/<strong>Arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Start<\/button>/]) {
       assert.match(intro, text);
     }
+    assert.doesNotMatch(intro, /goal|mirror|block/i);
   });
 
   test("the instructions are nowhere else", () => {
