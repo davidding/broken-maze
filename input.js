@@ -28,6 +28,12 @@ export function listenForInput({ document, performance }, gameState, intro) {
     return !isPageOrBoard(target) && !target.closest("#win, #intro, #help");
   }
 
+  /** Whether the focused button or link uses this key itself. */
+  function isControlKey(key, { tagName }) {
+    if (tagName === "BUTTON") { return key === "Enter" || key === " "; }
+    return tagName === "A" && key === "Enter";
+  }
+
   /** Whether a key goes on to the next level: any key, except those with their own job. */
   function isContinueKey(key) {
     if (!gameState.getSnapshot().isSolved || isLevelKey(key)) { return false; }
@@ -63,9 +69,9 @@ export function listenForInput({ document, performance }, gameState, intro) {
       return;
     }
     closingKey = null;
-    // Buttons keep Enter and Space for themselves. Browsers press a button again while Enter is
-    // held, which would also press the one that gets focus when the intro pane closes.
-    if (["Enter", " "].includes(key) && target.tagName === "BUTTON") {
+    // Browsers press a button again while Enter is held, which would also press the one that
+    // gets focus when the intro pane closes.
+    if (isControlKey(key, target)) {
       if (event.repeat) { event.preventDefault(); }
       return;
     }

@@ -3,29 +3,22 @@
 }
 
 body {
-  /* The board's largest size that keeps everything above it, and its focus outline, in the window. */
-  --board-room: calc(100vh - 8.5rem);
-  --board-room: calc(100dvh - 8.5rem);
+  /*
+   * The board's largest size that keeps it, the level and ? above it, and its
+   * focus outline in the window. Game keys work without focusing the board, so
+   * nothing scrolls it into view.
+   */
+  --board-room: calc(100vh - 6.25rem);
+  --board-room: calc(100dvh - 6.25rem);
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
-    "title   help"
-    "status  status"
-    "board   board"
-    "credits credits";
+    "heading help"
+    "board   board";
   align-items: center;
+  width: min(100% - 32px, var(--board-room));
+  margin: 16px auto;
   font-family: sans-serif;
-  margin: 16px;
-}
-
-/* Browser default h3 size and spacing, so the main heading looks as it did when it was an h3. */
-h1 {
-  font-size: 1.17em;
-  margin: 0;
-}
-
-.page-title {
-  grid-area: title;
 }
 
 .help {
@@ -48,12 +41,16 @@ h1 {
   white-space: nowrap;
 }
 
-.level-status {
-  grid-area: status;
-  margin: 8px 0 0;
+.heading {
+  grid-area: heading;
+  margin: 0;
   font-size: 1.125rem;
-  font-weight: bold;
   line-height: 1.5;
+}
+
+.level {
+  margin-left: 0.5em;
+  font-weight: normal;
 }
 
 .board-area {
@@ -61,12 +58,7 @@ h1 {
   /* The board and the intro pane share one cell, so a pane taller than the board pushes the credits down. */
   display: grid;
   align-items: start;
-  /*
-   * Fit the width and the height of the window. Game keys work without focusing
-   * the board, so nothing scrolls it into view.
-   */
-  width: min(100%, var(--board-room));
-  margin: 8px 0;
+  margin-top: 8px;
 }
 
 .game,
@@ -77,10 +69,6 @@ h1 {
 
 .game {
   position: relative;
-}
-
-.credits {
-  grid-area: credits;
 }
 
 .board {
@@ -108,46 +96,6 @@ h1 {
  */
 .board {
   scroll-margin-block: 9px;
-}
-
-/*
- * Wide windows run out of height before width, so put the text beside the board
- * and give the board the window's full height. The page order, and so the
- * reading and Tab order, stays the same.
- */
-@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
-  body {
-    /* Less room for the body margins, the status line, the gap above the board and the focus outline. */
-    --board-room: calc(100vh - 2 * 16px - 1.6875rem - 8px - 5px);
-    --board-room: calc(100dvh - 2 * 16px - 1.6875rem - 8px - 5px);
-    /* The board's column takes the window's height, but leaves the text at least 12rem. */
-    grid-template-columns: minmax(12rem, 24rem) min(var(--board-room), calc(100% - 12rem - 32px));
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas:
-      "title   status"
-      "help    board"
-      "credits board";
-    column-gap: 32px;
-    align-items: start;
-  }
-
-  .help {
-    justify-self: start;
-    margin-top: 8px;
-  }
-
-  .level-status {
-    margin: 0;
-  }
-
-  .board-area {
-    width: 100%;
-    margin: 8px 0 0;
-  }
-
-  .credits {
-    align-self: end;
-  }
 }
 
 .cell,
@@ -394,13 +342,10 @@ h1 {
   outline-offset: 2px;
 }
 
-.intro-text {
+.intro-text,
+.credits {
+  width: 100%;
   max-width: 32rem;
-}
-
-.intro h2 {
-  margin: 0;
-  font-size: 1.25rem;
 }
 
 .intro p {
@@ -421,15 +366,16 @@ h1 {
   white-space: nowrap;
 }
 
-/* Stays in view when the pane is too short for its text and scrolls. */
 .intro-start {
-  position: sticky;
-  bottom: 0;
   min-width: 8rem;
   min-height: 48px;
   font: inherit;
   font-weight: bold;
   touch-action: manipulation;
+}
+
+.credits {
+  font-size: 0.875rem;
 }
 
 /* Forced colors drop our backgrounds, so use system colors and tell pieces apart by shape and line style. */

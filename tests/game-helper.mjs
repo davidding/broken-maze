@@ -54,7 +54,7 @@ function createKeyEvent(key, target, modifiers) {
 const focusableElements = { link: "A", button: "BUTTON", summary: "SUMMARY", "text field": "INPUT" };
 
 // Names tests use for the game's own elements, and their ids.
-const gameElements = { board: "board", "next button": "win-next", "help button": "help", "intro pane": "intro", "start button": "intro-start" };
+const gameElements = { board: "board", "next button": "win-next", "help button": "help", "intro pane": "intro", "start button": "intro-start", "credits link": "credits-link" };
 
 function isReachable(element) {
   if (element === undefined) { return true; }
@@ -67,7 +67,7 @@ function createPageStub() {
     elements[id] = createElementStub(tagName, { id, parent: elements[parentId] });
     elements[id].focus = () => { focused = elements[id]; };
   };
-  addElement("subtitle");
+  addElement("level");
   addElement("status");
   addElement("help", { tagName: "BUTTON" });
   addElement("game");
@@ -79,6 +79,8 @@ function createPageStub() {
   addElement("win-replay", { tagName: "BUTTON", parentId: "win" });
   addElement("intro");
   addElement("intro-start", { tagName: "BUTTON", parentId: "intro" });
+  // Has no id in index.html, because the game doesn't look it up.
+  addElement("credits-link", { tagName: "A", parentId: "intro" });
   // As in index.html, where the intro pane is open before the game loads.
   elements.game.inert = true;
   const body = createElementStub("BODY");
@@ -207,8 +209,8 @@ function createGameDriver({ page, gameState, clock }) {
     },
 
     /**
-     * Moves focus to "nothing", to part of the game ("board", "next button", "help button", "intro pane" or
-     * "start button"), or to something outside it: "link", "button", "summary" or "text field".
+     * Moves focus to "nothing", to part of the game ("board", "next button", "help button", "intro pane",
+     * "start button" or "credits link"), or to something outside it: "link", "button", "summary" or "text field".
      */
     focus(name) {
       page.focus(name);
@@ -290,9 +292,9 @@ function createGameDriver({ page, gameState, clock }) {
       return ["next", "replay"].filter((name) => !page.document.getElementById(`win-${name}`).hidden);
     },
 
-    /** The level status line above the board, for example "Level 1" or a completion message. */
-    message() {
-      return page.document.getElementById("subtitle").textContent;
+    /** The level shown above the board, after the game's name, for example "Level 1". */
+    levelLabel() {
+      return page.document.getElementById("level").textContent;
     },
   };
 }

@@ -1,8 +1,8 @@
-/** Tells the player what happened: above the board, over it once a level is solved, and through screen readers. */
+/** Tells the player what happened: over the board once a level is solved, and through screen readers. */
 export function createMessages(document) {
-  /** Shows text in the line above the board. */
-  function showStatus(text) {
-    document.getElementById("subtitle").textContent = text;
+  /** Shows the level after the game's name, above the board. */
+  function showLevel(levelNumber) {
+    document.getElementById("level").textContent = `Level ${levelNumber}`;
   }
 
   // The only live region. It is assertive because polite messages queue up behind fast key presses.
@@ -27,7 +27,6 @@ export function createMessages(document) {
   function showSolvedMessage(snapshot) {
     const { canContinue } = snapshot;
     const text = getSolvedText(snapshot);
-    showStatus(text);
     announce(canContinue ? `${text} Press any key for the next level` : text);
     document.getElementById("win-message").textContent = text;
     document.getElementById("win-next").hidden = !canContinue;
@@ -40,5 +39,5 @@ export function createMessages(document) {
     document.getElementById("win").hidden = true;
   }
 
-  return { showStatus, announce, showSolvedMessage, hideSolvedMessage };
+  return { showLevel, announce, showSolvedMessage, hideSolvedMessage };
 }

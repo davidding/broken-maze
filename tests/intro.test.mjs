@@ -36,6 +36,17 @@ describe("intro pane in the page", () => {
     assert.doesNotMatch(intro, /goal|mirror|block/i);
   });
 
+  test("it has the credits, which are nowhere else", () => {
+    for (const text of [/Hack Night Dublin/, /puzzlescript\.net/, /archive\/original/]) {
+      assert.match(intro, text);
+      assert.doesNotMatch(page.replace(intro, ""), text);
+    }
+  });
+
+  test("the game's name and the level share one line, which is the page's heading", () => {
+    assert.match(page, /<h1 class="heading">Broken Maze <span id="level"[^>]*>Level 1<\/span><\/h1>/);
+  });
+
   test("the instructions are nowhere else", () => {
     assert.doesNotMatch(page, /<details/);
     assert.doesNotMatch(page.replace(intro, ""), /<strong>/);
@@ -184,6 +195,23 @@ describe("focus around the intro pane", () => {
     game.focus("start button");
     game.press("Enter", " ");
     assert.equal(game.isIntroOpen(), true);
+  });
+});
+
+describe("credits links in the intro pane", () => {
+  test("Enter is left to a focused link", () => {
+    const game = openPage();
+    game.focus("credits link");
+    game.press("Enter");
+    assert.equal(game.isIntroOpen(), true);
+  });
+
+  test("other keys still close the pane, and focus goes to the board", () => {
+    const game = openPage();
+    game.focus("credits link");
+    game.press("x");
+    assert.equal(game.isIntroOpen(), false);
+    assert.equal(game.focused(), "board");
   });
 });
 

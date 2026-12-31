@@ -34,7 +34,7 @@ export function startGame(window, earlyEvents) {
   function showLevelStart() {
     warningEnds = [];
     messages.hideSolvedMessage();
-    messages.showStatus(`Level ${gameState.getSnapshot().levelNumber}`);
+    messages.showLevel(gameState.getSnapshot().levelNumber);
   }
 
   function showMove(direction) {

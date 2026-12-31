@@ -54,6 +54,13 @@ describe("win message", () => {
     assert.equal(game.winMessage(), "Level 1 complete!");
   });
 
+  test("the line above the board only ever shows the level", () => {
+    const game = winLevel(1);
+    assert.equal(game.levelLabel(), "Level 1");
+    game.press("n");
+    assert.equal(game.levelLabel(), "Level 2");
+  });
+
   test("N goes to the next level straight after the win", () => {
     const game = winLevel(1);
     game.press("n");
