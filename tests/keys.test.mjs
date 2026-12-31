@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { loadLevel } from "./game-helper.mjs";
+import { loadLevel, openPage } from "./game-helper.mjs";
 
 const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
@@ -62,9 +62,9 @@ describe("game keys", () => {
     });
   }
 
-  // The helper's page fails the load if the game calls focus().
   test("the game does not take focus on load", () => {
-    assert.doesNotThrow(() => loadLevel(1));
+    assert.equal(openPage().focused(), "nothing");
+    assert.equal(loadLevel(1).focused(), "nothing");
   });
 });
 

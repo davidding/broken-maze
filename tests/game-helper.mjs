@@ -7,9 +7,13 @@ const quadrantSize = 5;
 const startingQuadrants = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
 
 // The game draws into the page as it starts, so give it just enough of a page to run.
-function createElementStub(tagName = "DIV") {
+function createElementStub(tagName = "DIV", { id, parent } = {}) {
   return {
     tagName,
+    id,
+    parent,
+    hidden: false,
+    inert: false,
     style: { setProperty() {} },
     keydownListeners: [],
     children: [],
@@ -31,59 +35,112 @@ function createElementStub(tagName = "DIV") {
         this.keydownListeners.push(listener);
       }
     },
-    focus() {
-      throw new Error("The game must not move focus");
+    contains(other) {
+      return other === this || (other.parent !== undefined && this.contains(other.parent));
+    },
+    // Understands lists of ids and tag names, such as "#win, button".
+    closest(selector) {
+      const isMatch = selector.split(", ").some((part) => part === `#${this.id}` || part.toUpperCase() === this.tagName);
+      return isMatch ? this : this.parent?.closest(selector) ?? null;
     },
   };
 }
 
-// Elements a player can focus, besides the board. Each keeps its own keys.
+function createKeyEvent(key, target, modifiers) {
+  return { type: "keydown", key, target, ctrlKey: false, altKey: false, metaKey: false, repeat: false, ...modifiers, preventDefault() {} };
+}
+
+// Elements outside the game that a player can focus. Each keeps its own keys.
 const focusableElements = { link: "A", button: "BUTTON", summary: "SUMMARY", "text field": "INPUT" };
 
+// Names tests use for the game's own elements, and their ids.
+const gameElements = { board: "board", "next button": "win-next", "help button": "help", "intro pane": "intro", "play button": "intro-play", "credits link": "credits-link" };
+
+function isReachable(element) {
+  if (element === undefined) { return true; }
+  return !element.hidden && !element.inert && isReachable(element.parent);
+}
+
 function createPageStub() {
-  const elements = {
-    board: createElementStub(),
-    subtitle: createElementStub(),
-    status: createElementStub(),
-    win: createElementStub(),
-    "win-message": createElementStub(),
-    "win-next": createElementStub("BUTTON"),
-    "win-hint": createElementStub(),
-    "win-replay": createElementStub("BUTTON"),
+  const elements = {};
+  const addElement = (id, { tagName, parentId } = {}) => {
+    elements[id] = createElementStub(tagName, { id, parent: elements[parentId] });
+    elements[id].focus = () => { focused = elements[id]; };
   };
+  addElement("level");
+  addElement("status");
+  addElement("help", { tagName: "BUTTON" });
+  addElement("game");
+  addElement("board", { parentId: "game" });
+  addElement("win", { parentId: "game" });
+  addElement("win-message", { parentId: "win" });
+  addElement("win-next", { tagName: "BUTTON", parentId: "win" });
+  addElement("win-hint", { parentId: "win" });
+  addElement("win-replay", { tagName: "BUTTON", parentId: "win" });
+  addElement("intro");
+  addElement("intro-play", { tagName: "BUTTON", parentId: "intro" });
+  addElement("intro-hint", { parentId: "intro" });
+  // Has no id in index.html, because the game doesn't look it up.
+  addElement("credits-link", { tagName: "A", parentId: "intro" });
+  // As in index.html, where the intro pane is open before the game loads.
+  elements.game.inert = true;
   const body = createElementStub("BODY");
+  body.focus = () => {};
   const documentElement = createElementStub("HTML");
+  // With nothing focused, browsers send keys to the body.
+  let focused = body;
+  // Browsers drop focus from an element that is hidden or inert.
+  const getFocused = () => (isReachable(focused) ? focused : body);
+  const clickListeners = [];
+  const documentStub = createElementStub("#document");
   const document = {
-    ...createElementStub("#document"),
+    keydownListeners: documentStub.keydownListeners,
+    addEventListener(type, listener) {
+      if (type === "click") {
+        clickListeners.push(listener);
+      }
+      documentStub.addEventListener(type, listener);
+    },
+    get activeElement() {
+      return getFocused();
+    },
     body,
     documentElement,
     getElementById: (id) => elements[id] ?? null,
     createElement: (tagName) => createElementStub(tagName.toUpperCase()),
   };
-  // With nothing focused, browsers send keys to the body.
-  let focused = body;
   const focus = (name) => {
     if (name === "nothing") {
       focused = body;
       return;
     }
-    if (name === "board") {
-      focused = elements.board;
+    if (name in gameElements) {
+      focused = elements[gameElements[name]];
       return;
     }
     if (!(name in focusableElements)) {
       throw new Error(`Unknown element to focus: ${name}`);
     }
-    // None of these sit inside the win message.
-    focused = { ...createElementStub(focusableElements[name]), closest: () => null };
+    // None of these belong to the game.
+    focused = createElementStub(focusableElements[name]);
+  };
+  const focusedName = () => {
+    const current = getFocused();
+    return Object.keys(gameElements).find((name) => elements[gameElements[name]] === current) ?? (current === body ? "nothing" : "elsewhere");
+  };
+  const click = (name) => {
+    focus(name);
+    clickListeners.forEach((listener) => listener({ type: "click", target: focused }));
   };
   // Keydown bubbles from the focused element up to the document. Every focusable element sits in the body.
   const pressKey = (key, modifiers = {}) => {
-    const event = { key, target: focused, ctrlKey: false, altKey: false, metaKey: false, ...modifiers, preventDefault() {} };
-    const path = focused === body ? [body, documentElement, document] : [focused, body, documentElement, document];
+    const event = createKeyEvent(key, getFocused(), modifiers);
+    const path = getFocused() === body ? [body, documentElement, document] : [getFocused(), body, documentElement, document];
     path.forEach((node) => node.keydownListeners.forEach((listener) => listener(event)));
   };
-  return { document, focus, pressKey };
+  const createEarlyEvent = ({ click: clicked, key, repeat = false }) =>
+    clicked ? { type: "click", target: elements[gameElements[clicked]] } : createKeyEvent(key, body, { repeat });
+  return { document, focus, focusedName, click, pressKey, createEarlyEvent };
 }
 
 function nameQuadrant({ x, y }) {
@@ -92,29 +149,42 @@ function nameQuadrant({ x, y }) {
   return vertical + horizontal;
 }
 
-function startOnLevel(levelNumber) {
+function startPage(earlyInput) {
   const page = createPageStub();
   // Warnings only redraw the board later, which tests don't look at.
   // Time stands still unless a test moves it on.
   const clock = { now: 0 };
-  const gameState = startGame({ document: page.document, performance: { now: () => clock.now }, setTimeout() {} });
-  for (let current = 1; current < levelNumber; current++) {
-    page.pressKey("n");
-  }
+  const window = { document: page.document, performance: { now: () => clock.now }, setTimeout() {} };
+  const gameState = startGame(window, earlyInput.map(page.createEarlyEvent));
   return { page, gameState, clock };
 }
 
 /**
- * Starts the game on a level, numbered from 1 as players see it.
+ * Opens the page as a new player finds it, with the intro pane open.
+ * `earlyInput` is what the player did before the game loaded, such as `{ key: "a" }` or `{ click: "play button" }`.
+ */
+export function openPage(earlyInput = []) {
+  return createGameDriver(startPage(earlyInput));
+}
+
+/**
+ * Closes the intro pane and goes to a level, numbered from 1 as players see it.
  * Characters are named by the quadrant they start in; the lead character is `topLeft`.
  */
 export function loadLevel(levelNumber) {
-  const { page, gameState, clock } = startOnLevel(levelNumber);
+  const started = startPage([]);
+  started.page.pressKey("Escape");
+  for (let current = 1; current < levelNumber; current++) {
+    started.page.pressKey("n");
+  }
+  return createGameDriver(started);
+}
 
+function createGameDriver({ page, gameState, clock }) {
   const readCharacters = () => gameState.getSnapshot().positions.characters;
   const characterQuadrants = readCharacters().map(nameQuadrant);
   if (new Set(characterQuadrants).size !== startingQuadrants.length) {
-    throw new Error(`Level ${levelNumber} does not start with one character in each quadrant`);
+    throw new Error(`Level ${gameState.getSnapshot().levelNumber} does not start with one character in each quadrant`);
   }
 
   return {
@@ -139,9 +209,41 @@ export function loadLevel(levelNumber) {
       page.pressKey(key, { [modifierProperties[modifier]]: true });
     },
 
-    /** Moves focus to "board", "nothing", or another element a player can focus: "link", "button", "summary" or "text field". */
+    /**
+     * Moves focus to "nothing", to part of the game ("board", "next button", "help button", "intro pane",
+     * "play button" or "credits link"), or to something outside it: "link", "button", "summary" or "text field".
+     */
     focus(name) {
       page.focus(name);
+    },
+
+    /** The part of the game with focus, "nothing" or "elsewhere". */
+    focused() {
+      return page.focusedName();
+    },
+
+    /** Clicks the "help button" or the "play button", which also focuses it. */
+    click(name) {
+      page.click(name);
+    },
+
+    /** What the intro pane says about keys, once the game has changed it from the text in index.html. */
+    introHint() {
+      return page.document.getElementById("intro-hint").textContent;
+    },
+
+    isIntroOpen() {
+      return !page.document.getElementById("intro").hidden;
+    },
+
+    /** Whether the board and the win message can be focused, clicked and read by screen readers. */
+    isBoardReachable() {
+      return !page.document.getElementById("game").inert;
+    },
+
+    /** Whether the help button tells screen readers that the pane is open. */
+    isHelpExpanded() {
+      return page.document.getElementById("help").attributes["aria-expanded"] === "true";
     },
 
     characterPositions() {
@@ -196,9 +298,9 @@ export function loadLevel(levelNumber) {
       return ["next", "replay"].filter((name) => !page.document.getElementById(`win-${name}`).hidden);
     },
 
-    /** The level status line above the board, for example "Level 1" or a completion message. */
-    message() {
-      return page.document.getElementById("subtitle").textContent;
+    /** The level shown above the board, after the game's name, for example "Level 1". */
+    levelLabel() {
+      return page.document.getElementById("level").textContent;
     },
   };
 }

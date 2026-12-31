@@ -137,8 +137,8 @@ describe("undo", () => {
   test("undoing leaves focus on the board", () => {
     const game = loadLevel(1);
     game.focus("board");
-    // The helper's page throws if the game moves focus.
-    assert.doesNotThrow(() => game.press("ArrowDown", "z", "z"));
+    game.press("ArrowDown", "z", "z");
+    assert.equal(game.focused(), "board");
   });
 
   test("the instructions mention Z", () => {

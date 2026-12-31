@@ -1,13 +1,17 @@
 import { createBoard } from "./board.js";
 import { createGameState } from "./game-state.js";
 import { listenForInput } from "./input.js";
+import { createIntro } from "./intro.js";
 import { levels } from "./levels.js";
 import { createMessages } from "./messages.js";
 
 const warningDuration = 180;
 
-/** Creates the parts of the game and connects them, in a browser window or a stand-in for one. */
-export function startGame(window) {
+/**
+ * Creates the parts of the game and connects them, in a browser window or a stand-in for one.
+ * `earlyEvents` are the key presses and clicks made before the game loaded.
+ */
+export function startGame(window, earlyEvents) {
   const { document, performance } = window;
   const board = createBoard(document);
   const messages = createMessages(document);
@@ -30,7 +34,7 @@ export function startGame(window) {
   function showLevelStart() {
     warningEnds = [];
     messages.hideSolvedMessage();
-    messages.showStatus(`Level ${gameState.getSnapshot().levelNumber}`);
+    messages.showLevel(gameState.getSnapshot().levelNumber);
   }
 
   function showMove(direction) {
@@ -69,8 +73,9 @@ export function startGame(window) {
     draw();
   }
 
-  listenForInput(window, gameState);
+  const input = listenForInput(window, gameState, createIntro(document));
   showLevelStart();
   draw();
+  input.replayEarlyEvents(earlyEvents);
   return gameState;
 }

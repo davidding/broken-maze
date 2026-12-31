@@ -19,7 +19,7 @@ function solve(game) {
 function solveThroughLastLevel(game) {
   solve(game);
   while (game.levelNumber() < levelCount) {
-    assert.notEqual(game.message(), allLevelsComplete);
+    assert.notEqual(game.winMessage(), allLevelsComplete);
     game.press("n");
     solve(game);
   }
@@ -29,30 +29,30 @@ describe("completion message", () => {
   test("solving level 10 with other levels unsolved says level 10 is complete and how many levels are left", () => {
     const game = loadLevel(10);
     solve(game);
-    assert.equal(game.message(), "Level 10 complete! 9 levels left. Press P for the previous level");
+    assert.equal(game.winMessage(), "Level 10 complete! 9 levels left. Press P for the previous level");
   });
 
   test("the level 10 message doesn't tell players to press N", () => {
     const game = loadLevel(10);
     solve(game);
-    assert.doesNotMatch(game.message(), /Press N/);
+    assert.doesNotMatch(game.winMessage(), /Press N/);
   });
 
   test("all levels complete appears once every level is solved in order", () => {
     const game = loadLevel(1);
     solveThroughLastLevel(game);
-    assert.equal(game.message(), allLevelsComplete);
+    assert.equal(game.winMessage(), allLevelsComplete);
   });
 
   test("all levels complete appears whichever level is solved last", () => {
     const game = loadLevel(2);
     solveThroughLastLevel(game);
-    assert.equal(game.message(), "Level 10 complete! 1 level left. Press P for the previous level");
+    assert.equal(game.winMessage(), "Level 10 complete! 1 level left. Press P for the previous level");
     while (game.levelNumber() > 1) {
       game.press("p");
     }
     solve(game);
-    assert.equal(game.message(), allLevelsComplete);
+    assert.equal(game.winMessage(), allLevelsComplete);
   });
 
   test("restarting, replaying or changing level doesn't mark any level unsolved", () => {
@@ -63,6 +63,6 @@ describe("completion message", () => {
     solve(game);
     game.press("n");
     solveThroughLastLevel(game);
-    assert.equal(game.message(), allLevelsComplete);
+    assert.equal(game.winMessage(), allLevelsComplete);
   });
 });
