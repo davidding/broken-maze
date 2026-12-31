@@ -30,7 +30,7 @@ describe("intro pane in the page", () => {
   });
 
   test("it has the goal, the mirroring, the controls, the ? shortcut and a Start button", () => {
-    for (const text of [/onto the goal/, /mirror/, /<strong>Arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Start<\/button>/]) {
+    for (const text of [/onto their goals/, /mirror/, /<strong>arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Start<\/button>/]) {
       assert.match(intro, text);
     }
   });
