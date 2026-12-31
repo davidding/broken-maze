@@ -298,13 +298,13 @@ body {
   font-weight: bold;
 }
 
-.win-hint {
+.key-hint {
   margin: 0;
 }
 
-/* Touch screens have no keys to press; the button is enough. */
+/* Touch screens have no keys to press; the buttons are enough. */
 @media (hover: none) and (pointer: coarse) {
-  .win-hint {
+  .key-hint {
     display: none;
   }
 }
@@ -348,7 +348,8 @@ body {
   max-width: 32rem;
 }
 
-.intro p {
+.intro-text p,
+.credits p {
   margin: 8px 0 0;
 }
 

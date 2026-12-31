@@ -79,6 +79,7 @@ function createPageStub() {
   addElement("win-replay", { tagName: "BUTTON", parentId: "win" });
   addElement("intro");
   addElement("intro-play", { tagName: "BUTTON", parentId: "intro" });
+  addElement("intro-hint", { parentId: "intro" });
   // Has no id in index.html, because the game doesn't look it up.
   addElement("credits-link", { tagName: "A", parentId: "intro" });
   // As in index.html, where the intro pane is open before the game loads.
@@ -224,6 +225,11 @@ function createGameDriver({ page, gameState, clock }) {
     /** Clicks the "help button" or the "play button", which also focuses it. */
     click(name) {
       page.click(name);
+    },
+
+    /** What the intro pane says about keys, once the game has changed it from the text in index.html. */
+    introHint() {
+      return page.document.getElementById("intro-hint").textContent;
     },
 
     isIntroOpen() {

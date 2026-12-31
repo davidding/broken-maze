@@ -112,6 +112,14 @@ describe("intro pane", () => {
     }
   });
 
+  test("it says any key starts the game on first load, and continues it after that", () => {
+    assert.match(intro, /<p id="intro-hint"[^>]*>Press any key to start<\/p>/);
+    assert.equal(openPage().introHint(), undefined);
+    const game = loadLevel(1);
+    game.press("?");
+    assert.equal(game.introHint(), "Press any key to continue");
+  });
+
   test("the ? button closes it when it is open", () => {
     const game = openPage();
     game.click("help button");

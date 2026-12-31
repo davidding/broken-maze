@@ -22,6 +22,7 @@ export function createIntro(document) {
     const focused = document.activeElement;
     // Play goes on after the pane closes. With focus on ?, Enter and Space would open the pane again.
     returnFocusTo = focused === helpButton ? board : focused;
+    document.getElementById("intro-hint").textContent = "Press any key to continue";
     setOpen(true);
     pane.focus();
   }
