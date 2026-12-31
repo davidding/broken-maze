@@ -9,25 +9,47 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <script>
+      // Keeps presses made while the game loads, so that it can answer them.
+      const earlyEvents = [];
+      const earlyListeners = new AbortController();
+      for (const type of ["keydown", "click"]) {
+        document.addEventListener(type, (event) => earlyEvents.push(event), { signal: earlyListeners.signal });
+      }
+    </script>
     <h1 class="page-title">Broken Maze</h1>
-    <details class="rules">
-      <summary>How to play</summary>
-      <p>Solve each level by getting every ball onto the goal in its quadrant, a blue square with a dot in the middle. All four balls move at once as mirror images across the dividing lines, and if any ball is blocked, none of them move. A ball pushes a block, a solid square, one square, but can't push it into a wall, the edge of its quadrant or another block.</p>
-    </details>
+    <button type="button" id="help" class="help" aria-label="How to play" aria-expanded="true" aria-controls="intro">?</button>
     <p id="subtitle" class="level-status">Welcome</p>
     <div class="board-area">
-      <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board"></div>
-      <div id="win" class="win" role="group" aria-labelledby="win-message" hidden>
-        <div class="win-panel">
-          <p id="win-message" class="win-message"></p>
-          <button type="button" id="win-next" data-key="n">Next level</button>
-          <p id="win-hint" class="win-hint">Press any key to continue</p>
-          <button type="button" id="win-replay" data-key="r">Replay level</button>
+      <div id="game" class="game" inert>
+        <div id="board" class="board" tabindex="0" role="application" aria-label="Broken Maze board"></div>
+        <div id="win" class="win" role="group" aria-labelledby="win-message" hidden>
+          <div class="win-panel">
+            <p id="win-message" class="win-message"></p>
+            <button type="button" id="win-next" data-key="n">Next level</button>
+            <p id="win-hint" class="win-hint">Press any key to continue</p>
+            <button type="button" id="win-replay" data-key="r">Replay level</button>
+          </div>
         </div>
       </div>
+      <section id="intro" class="intro" aria-labelledby="intro-title" tabindex="-1">
+        <div class="intro-text">
+          <h2 id="intro-title">How to play</h2>
+          <p>Get every ball onto the goal in its quadrant, a blue square with a dot in the middle.</p>
+          <p class="instructions"><strong>Arrow keys</strong> steer the top-left ball, marked with a plus. The other three mirror it. If any ball is blocked, none of them move.</p>
+          <p>A ball can push a block, a solid square, but not into a wall, the edge of its quadrant or another block.</p>
+          <ul class="keys">
+            <li><strong>Z</strong> undo move</li>
+            <li><strong>R</strong> restart level</li>
+            <li><strong>P</strong> previous level</li>
+            <li><strong>N</strong> skip level</li>
+            <li><strong>?</strong> how to play</li>
+          </ul>
+        </div>
+        <button type="button" id="intro-start" class="intro-start">Start</button>
+      </section>
     </div>
     <p id="status" class="visually-hidden" aria-live="assertive" aria-atomic="true"></p>
-    <p class="instructions"><strong>ARROW KEYS</strong> steer the top-left ball, marked with a plus. The other three mirror it. <br /><span class="key-help"><strong>Z</strong> undo move</span>&nbsp;| <span class="key-help"><strong>R</strong> restart level</span>&nbsp;| <span class="key-help"><strong>P</strong> previous level</span>&nbsp;| <span class="key-help"><strong>N</strong> skip level</span></p>
 
     <div class="credits">
       <p>Conceived/created at Hack Night Dublin #1</p>
@@ -37,7 +59,8 @@
 
     <script type="module">
       import { startGame } from "./start-game.js";
-      startGame(window);
+      earlyListeners.abort();
+      startGame(window, earlyEvents);
     </script>
   </body>
 </html>

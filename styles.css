@@ -3,6 +3,17 @@
 }
 
 body {
+  /* The board's largest size that keeps everything above it, and its focus outline, in the window. */
+  --board-room: calc(100vh - 8.5rem);
+  --board-room: calc(100dvh - 8.5rem);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title   help"
+    "status  status"
+    "board   board"
+    "credits credits";
+  align-items: center;
   font-family: sans-serif;
   margin: 16px;
 }
@@ -10,7 +21,21 @@ body {
 /* Browser default h3 size and spacing, so the main heading looks as it did when it was an h3. */
 h1 {
   font-size: 1.17em;
-  margin: 1em 0;
+  margin: 0;
+}
+
+.page-title {
+  grid-area: title;
+}
+
+.help {
+  grid-area: help;
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: bold;
+  touch-action: manipulation;
 }
 
 .visually-hidden {
@@ -24,28 +49,38 @@ h1 {
 }
 
 .level-status {
-  margin: 16px 0 0;
+  grid-area: status;
+  margin: 8px 0 0;
   font-size: 1.125rem;
   font-weight: bold;
   line-height: 1.5;
 }
 
-/* Keeps each key on the same line as what it does. */
-.key-help {
-  white-space: nowrap;
-}
-
 .board-area {
-  position: relative;
+  grid-area: board;
+  /* The board and the intro pane share one cell, so a pane taller than the board pushes the credits down. */
+  display: grid;
+  align-items: start;
   /*
    * Fit the width and the height of the window. Game keys work without focusing
-   * the board, so nothing scrolls it into view: the height leaves room for the
-   * heading, How to play and the status line above it, and the first line of
-   * the controls below it, so new players see the arrow keys.
+   * the board, so nothing scrolls it into view.
    */
-  width: min(100%, calc(100vh - 11rem));
-  width: min(100%, calc(100dvh - 11rem));
+  width: min(100%, var(--board-room));
   margin: 8px 0;
+}
+
+.game,
+.intro {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.game {
+  position: relative;
+}
+
+.credits {
+  grid-area: credits;
 }
 
 .board {
@@ -82,52 +117,35 @@ h1 {
  */
 @media (min-width: 700px) and (min-aspect-ratio: 5/4) {
   body {
-    display: grid;
-    /*
-     * The board's column takes the window's height, less room for the body
-     * margins, the status line, the gap above the board and the focus outline,
-     * but leaves the text at least 12rem.
-     */
-    grid-template-columns: minmax(12rem, 24rem) min(calc(100vh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
-    grid-template-columns: minmax(12rem, 24rem) min(calc(100dvh - 2 * 16px - 1.6875rem - 8px - 5px), calc(100% - 12rem - 32px));
-    grid-template-rows: auto auto auto 1fr;
+    /* Less room for the body margins, the status line, the gap above the board and the focus outline. */
+    --board-room: calc(100vh - 2 * 16px - 1.6875rem - 8px - 5px);
+    --board-room: calc(100dvh - 2 * 16px - 1.6875rem - 8px - 5px);
+    /* The board's column takes the window's height, but leaves the text at least 12rem. */
+    grid-template-columns: minmax(12rem, 24rem) min(var(--board-room), calc(100% - 12rem - 32px));
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      "title        status"
-      "rules        board"
-      "instructions board"
-      "credits      board";
+      "title   status"
+      "help    board"
+      "credits board";
     column-gap: 32px;
     align-items: start;
   }
 
-  .page-title {
-    grid-area: title;
-    margin-top: 0;
-  }
-
-  .rules {
-    grid-area: rules;
-    margin-bottom: 1em;
-  }
-
-  .instructions {
-    grid-area: instructions;
-    margin: 0;
+  .help {
+    justify-self: start;
+    margin-top: 8px;
   }
 
   .level-status {
-    grid-area: status;
     margin: 0;
   }
 
   .board-area {
-    grid-area: board;
     width: 100%;
     margin: 8px 0 0;
   }
 
   .credits {
-    grid-area: credits;
     align-self: end;
   }
 }
@@ -344,6 +362,70 @@ h1 {
 }
 
 .win button {
+  min-height: 48px;
+  font: inherit;
+  font-weight: bold;
+  touch-action: manipulation;
+}
+
+.intro {
+  /* Without a position, the board would be painted over the pane. */
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  /* Safe, so that a pane too short for its text can scroll to the top. */
+  align-content: safe center;
+  justify-items: center;
+  gap: 12px;
+  max-height: var(--board-room);
+  overflow: auto;
+  padding: 12px 16px;
+  background: #fff;
+  border: 4px solid #000;
+  line-height: 1.35;
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+.intro:focus-visible {
+  outline: 3px solid #005fcc;
+  outline-offset: 2px;
+}
+
+.intro-text {
+  max-width: 32rem;
+}
+
+.intro h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.intro p {
+  margin: 8px 0 0;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keeps each key on the same line as what it does. */
+.keys li {
+  white-space: nowrap;
+}
+
+/* Stays in view when the pane is too short for its text and scrolls. */
+.intro-start {
+  position: sticky;
+  bottom: 0;
+  min-width: 8rem;
   min-height: 48px;
   font: inherit;
   font-weight: bold;
