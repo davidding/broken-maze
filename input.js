@@ -113,7 +113,7 @@ export function listenForInput({ document, performance }, gameState, intro) {
   }
 
   function handleClick({ target }) {
-    if (target.closest("#intro-start")) {
+    if (target.closest("#intro-play")) {
       intro.close();
       return;
     }

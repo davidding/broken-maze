@@ -54,7 +54,7 @@ function createKeyEvent(key, target, modifiers) {
 const focusableElements = { link: "A", button: "BUTTON", summary: "SUMMARY", "text field": "INPUT" };
 
 // Names tests use for the game's own elements, and their ids.
-const gameElements = { board: "board", "next button": "win-next", "help button": "help", "intro pane": "intro", "start button": "intro-start", "credits link": "credits-link" };
+const gameElements = { board: "board", "next button": "win-next", "help button": "help", "intro pane": "intro", "play button": "intro-play", "credits link": "credits-link" };
 
 function isReachable(element) {
   if (element === undefined) { return true; }
@@ -78,7 +78,7 @@ function createPageStub() {
   addElement("win-hint", { parentId: "win" });
   addElement("win-replay", { tagName: "BUTTON", parentId: "win" });
   addElement("intro");
-  addElement("intro-start", { tagName: "BUTTON", parentId: "intro" });
+  addElement("intro-play", { tagName: "BUTTON", parentId: "intro" });
   // Has no id in index.html, because the game doesn't look it up.
   addElement("credits-link", { tagName: "A", parentId: "intro" });
   // As in index.html, where the intro pane is open before the game loads.
@@ -160,7 +160,7 @@ function startPage(earlyInput) {
 
 /**
  * Opens the page as a new player finds it, with the intro pane open.
- * `earlyInput` is what the player did before the game loaded, such as `{ key: "a" }` or `{ click: "start button" }`.
+ * `earlyInput` is what the player did before the game loaded, such as `{ key: "a" }` or `{ click: "play button" }`.
  */
 export function openPage(earlyInput = []) {
   return createGameDriver(startPage(earlyInput));
@@ -210,7 +210,7 @@ function createGameDriver({ page, gameState, clock }) {
 
     /**
      * Moves focus to "nothing", to part of the game ("board", "next button", "help button", "intro pane",
-     * "start button" or "credits link"), or to something outside it: "link", "button", "summary" or "text field".
+     * "play button" or "credits link"), or to something outside it: "link", "button", "summary" or "text field".
      */
     focus(name) {
       page.focus(name);
@@ -221,7 +221,7 @@ function createGameDriver({ page, gameState, clock }) {
       return page.focusedName();
     },
 
-    /** Clicks the "help button" or the "start button", which also focuses it. */
+    /** Clicks the "help button" or the "play button", which also focuses it. */
     click(name) {
       page.click(name);
     },

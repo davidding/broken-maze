@@ -29,8 +29,8 @@ describe("intro pane in the page", () => {
     assert.match(page, /<button[^>]*id="help"[^>]*aria-expanded="true"/);
   });
 
-  test("it has the controls, the ? shortcut and a Start button, and leaves the rules to be discovered", () => {
-    for (const text of [/<strong>Arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Start<\/button>/]) {
+  test("it has the controls, the ? shortcut and a Play button, and leaves the rules to be discovered", () => {
+    for (const text of [/<strong>Arrow keys<\/strong>/, /<strong>Z<\/strong>/, /<strong>R<\/strong>/, /<strong>P<\/strong>/, /<strong>N<\/strong>/, /<strong>\?<\/strong>/, /<button[^>]*>Play<\/button>/]) {
       assert.match(intro, text);
     }
     assert.doesNotMatch(intro, /goal|mirror|block/i);
@@ -149,9 +149,9 @@ describe("intro pane", () => {
 });
 
 describe("focus around the intro pane", () => {
-  test("Start on first load moves focus to the board", () => {
+  test("Play on first load moves focus to the board", () => {
     const game = openPage();
-    game.click("start button");
+    game.click("play button");
     assert.equal(game.isIntroOpen(), false);
     assert.equal(game.focused(), "board");
   });
@@ -169,7 +169,7 @@ describe("focus around the intro pane", () => {
       game.press("?", "x");
       assert.equal(game.focused(), name);
       game.press("?");
-      game.click("start button");
+      game.click("play button");
       assert.equal(game.focused(), name);
     });
   }
@@ -190,9 +190,9 @@ describe("focus around the intro pane", () => {
     assert.equal(game.levelNumber(), 2);
   });
 
-  test("Enter and Space on Start are left to the button", () => {
+  test("Enter and Space on Play are left to the button", () => {
     const game = openPage();
-    game.focus("start button");
+    game.focus("play button");
     game.press("Enter", " ");
     assert.equal(game.isIntroOpen(), true);
   });
@@ -216,8 +216,8 @@ describe("credits links in the intro pane", () => {
 });
 
 describe("input before the game has loaded", () => {
-  test("Start closes the pane once the game has loaded", () => {
-    const game = openPage([{ click: "start button" }]);
+  test("Play closes the pane once the game has loaded", () => {
+    const game = openPage([{ click: "play button" }]);
     assert.equal(game.isIntroOpen(), false);
     assertStartOfLevelOne(game);
   });
