@@ -162,7 +162,7 @@ describe("focus around the intro pane", () => {
     assert.equal(game.focused(), "nothing");
   });
 
-  for (const name of ["board", "nothing", "help button"]) {
+  for (const name of ["board", "nothing"]) {
     test(`closing it returns focus to where it was: ${name}`, () => {
       const game = loadLevel(1);
       game.focus(name);
@@ -171,6 +171,22 @@ describe("focus around the intro pane", () => {
       game.press("?");
       game.click("play button");
       assert.equal(game.focused(), name);
+    });
+  }
+
+  for (const [how, close] of [["a key", (game) => game.press("x")], ["Play", (game) => game.click("play button")], ["the ? button", (game) => game.click("help button")]]) {
+    test(`opened with the ? button and closed with ${how}, it moves focus to the board, so Enter and Space continue after a win`, () => {
+      for (const key of ["Enter", " "]) {
+        const game = loadLevel(1);
+        game.click("help button");
+        close(game);
+        assert.equal(game.focused(), "board");
+        game.press(...findShortestSolution(1));
+        game.wait(longEnough);
+        game.press(key);
+        assert.equal(game.levelNumber(), 2);
+        assert.equal(game.isIntroOpen(), false);
+      }
     });
   }
 

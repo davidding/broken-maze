@@ -3,8 +3,9 @@ export function createIntro(document) {
   const pane = document.getElementById("intro");
   const game = document.getElementById("game");
   const helpButton = document.getElementById("help");
-  // Nothing opened the pane on first load, so its own button sends focus to the board.
-  let returnFocusTo = document.getElementById("board");
+  const board = document.getElementById("board");
+  // Where focus goes when the pane closes. On first load, nothing had focus before it.
+  let returnFocusTo = board;
 
   function isOpen() {
     return !pane.hidden;
@@ -18,15 +19,18 @@ export function createIntro(document) {
   }
 
   function open() {
-    returnFocusTo = document.activeElement;
+    const focused = document.activeElement;
+    // Play goes on after the pane closes. With focus on ?, Enter and Space would open the pane again.
+    returnFocusTo = focused === helpButton ? board : focused;
     setOpen(true);
     pane.focus();
   }
 
   function close() {
-    const hadFocus = pane.contains(document.activeElement);
+    const focused = document.activeElement;
+    const shouldMoveFocus = pane.contains(focused) || focused === helpButton;
     setOpen(false);
-    if (hadFocus) {
+    if (shouldMoveFocus) {
       returnFocusTo.focus({ preventScroll: true });
     }
   }
